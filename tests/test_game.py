@@ -5,6 +5,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
 
@@ -18,12 +19,14 @@ class GameTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         root = Path(__file__).resolve().parents[1]
-        handler = functools.partial(QuietHandler, directory=root)
+        web_root = Path(cls.enterClassContext(TemporaryDirectory()))
+        (web_root / "TicTacToe").symlink_to(root, target_is_directory=True)
+        handler = functools.partial(QuietHandler, directory=web_root)
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         cls.addClassCleanup(server.server_close)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.shutdown)
-        cls.url = f"http://127.0.0.1:{server.server_port}/"
+        cls.url = f"http://127.0.0.1:{server.server_port}/TicTacToe/"
 
         playwright = cls.enterClassContext(sync_playwright())
         cls.browser = playwright.chromium.launch(
@@ -42,7 +45,65 @@ class GameTest(unittest.TestCase):
         start = datetime(2026, 1, 1, tzinfo=timezone.utc)
         self.page.clock.install(time=start)
         self.page.clock.pause_at(start + timedelta(seconds=1))
+        self.requests = set()
+        self.failed_assets = []
+        self.page.on("response", self.record_asset_response)
+        self.page.on("requestfailed", self.record_asset_failure)
+        self.addCleanup(lambda: self.assertEqual(self.failed_assets, []))
+        self.page.add_init_script("""(() => {
+            const controls = new Set(['container', 'btn-1p', 'btn-2p', 'restart', 'hint-btn',
+                'speed-checkbox', 'theme-select']);
+            const registrations = {};
+            const add = EventTarget.prototype.addEventListener;
+            EventTarget.prototype.addEventListener = function (type, ...args) {
+                if (controls.has(this.id) && (type === 'click' || type === 'change')) {
+                    registrations[this.id] = (registrations[this.id] ?? 0) + 1;
+                }
+                return add.call(this, type, ...args);
+            };
+            window.testRegistrations = registrations;
+        })()""")
         self.page.goto(self.url)
+        self.page.evaluate("""() => {
+            const intervals = new Set();
+            const timeouts = new Set();
+            const setInterval = window.setInterval.bind(window);
+            const clearInterval = window.clearInterval.bind(window);
+            const setTimeout = window.setTimeout.bind(window);
+            const clearTimeout = window.clearTimeout.bind(window);
+            window.setInterval = (callback, delay) => {
+                const id = setInterval(callback, delay);
+                intervals.add(id);
+                return id;
+            };
+            window.clearInterval = id => {
+                intervals.delete(id);
+                clearInterval(id);
+            };
+            window.setTimeout = (callback, delay) => {
+                const id = setTimeout(() => {
+                    timeouts.delete(id);
+                    callback();
+                }, delay);
+                timeouts.add(id);
+                return id;
+            };
+            window.clearTimeout = id => {
+                timeouts.delete(id);
+                clearTimeout(id);
+            };
+            window.testTimers = () => ({intervals: [...intervals], timeouts: [...timeouts]});
+        }""")
+
+    def record_asset_response(self, response):
+        if response.url.startswith(self.url):
+            self.requests.add(response.url.removeprefix(self.url))
+        if response.status >= 400:
+            self.failed_assets.append((response.url, response.status))
+
+    def record_asset_failure(self, request):
+        if request.url.startswith(self.url):
+            self.failed_assets.append((request.url, request.failure))
 
     def click(self, selector):
         # Use DOM clicks so Playwright needn't wait for animation frames on the paused clock.
@@ -111,10 +172,13 @@ class GameTest(unittest.TestCase):
         self.assertEqual(self.page.locator("#score-O").inner_text(), "1")
         self.assertEqual(self.page.locator(".winning-card").count(), 0)
 
-    def game_state(self):
+    def visible_round(self):
         return self.page.evaluate("""() => ({
-            board: [...board_array], turn, turns, scoreX, scoreO, scoreTies,
-            timeLeft, timerInterval, computerMoveTimeout, isGameOver
+            marks: Array.from(document.querySelectorAll('.card'), card => card.textContent),
+            scores: Array.from(document.querySelectorAll('.score-box span'), score => score.textContent),
+            announcement: document.getElementById('announce').textContent,
+            timeLeft: Number(document.getElementById('time-left').textContent),
+            timers: testTimers()
         })""")
 
     def hint_positions(self):
@@ -180,15 +244,16 @@ class GameTest(unittest.TestCase):
                 self.click("#restart")
                 self.play(*moves)
                 self.page.clock.run_for(1_000)
-                before = self.game_state()
+                before = self.visible_round()
                 marks = self.marks()
-                self.assertEqual(before["turn"], player)
                 self.assertEqual(before["timeLeft"], 4)
+                self.assertEqual(len(before["timers"]["intervals"]), 1)
+                self.assertEqual(before["timers"]["timeouts"], [])
                 self.click("#hint-btn")
                 hinted, = self.hint_positions()
                 self.assertIn(hinted, winning_positions)
                 self.assertEqual(marks[hinted], "")
-                self.assertEqual(self.game_state(), before)
+                self.assertEqual(self.visible_round(), before)
                 self.assertEqual(self.marks(), marks)
                 self.assertEqual(self.page.locator(".hint-card").evaluate(
                     "(card) => getComputedStyle(card).animationName"
@@ -196,6 +261,7 @@ class GameTest(unittest.TestCase):
                 self.page.clock.run_for(1_000)
                 self.assertEqual(self.page.locator("#time-left").inner_text(), "3")
                 self.play(hinted)
+                self.assertEqual(self.marks()[hinted], player)
                 self.assertEqual(self.hint_positions(), [])
                 self.assertEqual(self.page.locator("#announce").inner_text(),
                                  f"Player {player} is Winner!")
@@ -211,11 +277,14 @@ class GameTest(unittest.TestCase):
     def test_hint_during_computer_turn_is_ignored(self):
         self.click("#btn-1p")
         self.play(0)
-        before = self.game_state()
+        before = self.visible_round()
+        self.assertEqual(len(before["timers"]["timeouts"]), 1)
+        self.play(1)
+        self.assertEqual(self.visible_round(), before)
         dialogue = self.page.locator("#bot-dialogue").inner_text()
         self.click("#hint-btn")
         self.assertEqual(self.hint_positions(), [])
-        self.assertEqual(self.game_state(), before)
+        self.assertEqual(self.visible_round(), before)
         self.assertEqual(self.page.locator("#bot-dialogue").inner_text(), dialogue)
         self.page.clock.run_for(500)
         self.click("#hint-btn")
@@ -226,12 +295,12 @@ class GameTest(unittest.TestCase):
 
     def test_full_draw_ignores_hints_and_retains_score_on_restart(self):
         self.play(0, 1, 2, 4, 3, 5, 7, 6, 8)
-        before = self.game_state()
+        before = self.visible_round()
         self.assertEqual(self.page.locator("#announce").inner_text(), "Tie Game!")
         self.assertEqual(self.page.locator("#score-ties").inner_text(), "1")
         self.click("#hint-btn")
         self.assertEqual(self.hint_positions(), [])
-        self.assertEqual(self.game_state(), before)
+        self.assertEqual(self.visible_round(), before)
         self.click("#restart")
         self.assertEqual(self.marks(), [""] * 9)
         self.assertEqual(self.page.locator("#score-ties").inner_text(), "1")
@@ -272,6 +341,7 @@ class GameTest(unittest.TestCase):
         self.page.evaluate("""() => {
             Math.random = () => 0;
             window.startedOscillators = [];
+            window.oscillatorContexts = [];
             const createOscillator = AudioContext.prototype.createOscillator;
             AudioContext.prototype.createOscillator = function () {
                 const oscillator = createOscillator.call(this);
@@ -279,6 +349,7 @@ class GameTest(unittest.TestCase):
                 oscillator.start = (...args) => {
                     start(...args);
                     startedOscillators.push(oscillator.type);
+                    oscillatorContexts.push(this);
                 };
                 return oscillator;
             };
@@ -298,7 +369,8 @@ class GameTest(unittest.TestCase):
         self.page.clock.run_for(500)
         self.assertEqual(self.page.locator("#announce").inner_text(), "Player O is Winner!")
         self.assertEqual(dialogue.inner_text(), '"Calculated victory!"')
-        self.assertEqual(self.page.evaluate("audioCtx.state"), "running")
+        self.assertEqual(self.page.evaluate("oscillatorContexts[0].state"), "running")
+        self.assertEqual(self.page.evaluate("new Set(oscillatorContexts).size"), 1)
         self.assertEqual(self.page.evaluate("startedOscillators"), ["sine"] * 6 + ["sawtooth"])
 
         self.click("#btn-2p")
@@ -308,3 +380,55 @@ class GameTest(unittest.TestCase):
         self.click("#speed-checkbox")
         self.page.clock.run_for(1_000)
         self.assertEqual(self.page.evaluate("startedOscillators.at(-1)"), "triangle")
+
+    def test_nested_module_entry_and_controls_at_desktop_and_mobile_sizes(self):
+        self.assertTrue({"style.css", "src/main.js"} <= self.requests, self.requests)
+        self.assertEqual(self.page.locator("script[type=module]").get_attribute("src"),
+                         "./src/main.js")
+        for width, height in [(1280, 800), (390, 844)]:
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size({"width": width, "height": height})
+                self.click("#btn-1p")
+                self.click("#speed-checkbox")
+                self.assertEqual(self.page.locator(".card").count(), 9)
+                for selector in ("#container", "#restart", "#hint-btn", "#mode-selection",
+                                 "#theme-select", "#difficulty", "#timer-display"):
+                    bounds = self.page.locator(selector).bounding_box()
+                    self.assertIsNotNone(bounds, selector)
+                    self.assertGreaterEqual(bounds["x"], 0, selector)
+                    self.assertGreaterEqual(bounds["y"], 0, selector)
+                    self.assertLessEqual(bounds["x"] + bounds["width"], width, selector)
+                    self.assertLessEqual(bounds["y"] + bounds["height"], height, selector)
+                self.click("#speed-checkbox")
+
+    def test_speed_mode_has_one_timer_and_resets_after_computer_moves(self):
+        self.click("#btn-1p")
+        self.click("#speed-checkbox")
+        for _ in range(3):
+            self.click("#restart")
+            self.assertEqual(len(self.visible_round()["timers"]["intervals"]), 1)
+        self.page.clock.run_for(1_000)
+        self.assertEqual(self.visible_round()["timeLeft"], 4)
+        self.play(0)
+        self.assertEqual(self.visible_round()["timeLeft"], 5)
+        self.assertEqual(self.visible_round()["timers"]["intervals"], [])
+        self.page.clock.run_for(500)
+        self.assertEqual(self.marks(), ["X", "", "", "", "O", "", "", "", ""])
+        self.assertEqual(len(self.visible_round()["timers"]["intervals"]), 1)
+        self.page.clock.run_for(4_999)
+        self.assertEqual(self.visible_round()["timeLeft"], 1)
+        self.page.clock.run_for(1)
+        self.assertEqual(self.visible_round()["announcement"], "Time's Up! Player O Wins.")
+        self.assertEqual(self.visible_round()["timers"], {"intervals": [], "timeouts": []})
+        self.assertEqual(self.page.locator("#score-O").inner_text(), "1")
+        self.click("#speed-checkbox")
+        self.assertEqual(self.visible_round()["timers"], {"intervals": [], "timeouts": []})
+        self.assertTrue(self.page.locator("#timer-display").is_hidden())
+        self.play(0)
+        self.page.clock.run_for(5_000)
+        self.assertEqual(self.page.locator("#score-O").inner_text(), "1")
+        self.assertEqual(self.visible_round()["announcement"], "")
+        self.assertEqual(self.page.evaluate("testRegistrations"), {
+            "container": 1, "btn-1p": 1, "btn-2p": 1, "restart": 1, "hint-btn": 1,
+            "speed-checkbox": 1, "theme-select": 1,
+        })

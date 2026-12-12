@@ -1,46 +1,93 @@
-# Tic Tac Toe Game
+# Tic Tac Toe
 
-A browser-based Tic Tac Toe game built with HTML, CSS, and vanilla JavaScript.
+A static browser game with local two-player play, five computer difficulties, move hints, a five-second turn timer, scores, Web Audio effects, and four themes.
 
-## Features
+## Run the game
 
-- Local two-player play and single-player play against a computer opponent
-- Five bot difficulties, move hints, and an optional five-second turn timer
-- Round scores, winning-cell highlights, sound effects, and a bot dialogue bubble
-- Four themes and a responsive layout
+From the checkout, serve the project over HTTP using Python 3.
 
-## Technologies Used
+```sh
+python3 -m http.server 3000 --bind 0.0.0.0
+```
 
-- HTML5
-- CSS3
-- JavaScript (ES6)
+Open `http://localhost:3000/` locally or use the Cloud HTTP preview for port 3000 when available. Native browser modules need HTTP serving. Opening `index.html` as a local file is unsupported.
 
-## How to Play
+To simulate GitHub Pages, run the same command from the parent directory of a checkout named `TicTacToe`, then open `http://localhost:3000/TicTacToe/`. The HTML and JavaScript use relative URLs, so GitHub Pages can serve the repository root directly. The site needs no bundler, compilation, or installed runtime packages. [GitHub Pages project](https://kartheek06hue.github.io/TicTacToe/)
 
-1. Open the `index.html` file in a web browser.
-2. Choose local play or play as X against the computer, which plays as O.
-3. The game automatically checks for a winner or a draw after each move.
-4. Click the restart button to start a new game.
+## Project structure
 
-## Project Structure
+```text
+TicTacToe/
+├── README.md
+├── index.html
+├── package.json
+├── style.css
+├── src/
+│   ├── main.js
+│   ├── config.js
+│   ├── controllers/
+│   │   └── gameController.js
+│   ├── core/
+│   │   ├── aiEngine.js
+│   │   ├── boardRules.js
+│   │   └── gameEngine.js
+│   ├── services/
+│   │   ├── audioManager.js
+│   │   ├── botDialogue.js
+│   │   └── timerManager.js
+│   └── ui/
+│       ├── renderer.js
+│       └── themeManager.js
+└── tests/
+    ├── ai.test.js
+    ├── benchmark-ai.js
+    ├── fixtures/
+    │   └── originalMinimax.js
+    ├── gameEngine.test.js
+    ├── lifecycle.test.js
+    └── test_game.py
+```
 
-/TicTacToe  
-├── index.html  
-├── style.css  
-└── TicTacToe.js  
+## Architecture
 
+Before Phase 3, one classic script owned board, turn, move count, scores, and mode flags alongside DOM references, timer handles, sound, and dialogue. A move changed DOM and rules in the same function. Win checks shared a line table but implemented matching separately. Restart reattached the board listener and reset several loose variables. Testing Minimax depended on evaluating the entire browser script with a fake DOM.
 
-## Live Demo
+```text
+index.html -> main.js
+main.js -> gameController, gameEngine, renderer, themeManager
+        -> timerManager, audioManager, botDialogue
+gameController -> aiEngine, config
+gameEngine     -> boardRules, config
+aiEngine       -> boardRules, config
+renderer       -> config
 
-[https://kartheek06hue.github.io/TicTacToe/]
+main.js passes gameEngine, renderer, timerManager, audioManager,
+and botDialogue to gameController.
+```
+
+| Module | Responsibility |
+| --- | --- |
+| `main.js` | Constructs the game and its collaborators, binds controls and themes once, and renders the initial board. |
+| `config.js` | Defines board size, empty-cell marker, countdown length, and computer move delay. |
+| `boardRules.js` | Keeps the eight winning lines private and provides line matching, winning-cell calculation, and player switching. |
+| `gameEngine.js` | Validates moves, owns round and score state, resolves wins, draws and timeouts, and resets rounds. |
+| `aiEngine.js` | Searches a board snapshot for optimal moves and selects uniformly among empty cells on the random difficulty branch. |
+| `gameController.js` | Coordinates human input, delayed computer turns, difficulty reads, hints, restarts, mode changes, and effects. |
+| `renderer.js` | Binds gameplay inputs and renders marks, scores, announcements, countdown, controls, and CSS animation classes. |
+| `themeManager.js` | Applies the selected body class without affecting gameplay. |
+| `timerManager.js` | Runs one countdown at a time and invalidates replaced intervals. |
+| `audioManager.js` | Reuses one lazily activated Web Audio context and schedules and cleans up synthesized notes. |
+| `botDialogue.js` | Manages dialogue visibility and selects messages for the controller's triggers. |
+
+The browser runs the module entry point after parsing the markup. Control events call the controller directly. The engine keeps board, current player, outcome, and scores in private state and returns detached snapshots. The renderer and AI consume snapshots. A result is recorded once with a reason, winner, and deduplicated winning cells. A restart resets round state to an empty board with X to move and keeps the same scores.
+
+The controller owns mode flags and the pending computer move. It derives computer-turn eligibility from the mode and engine snapshot. The 500 ms callback checks the identity of its request before reading the current difficulty and attempting a move. Restart, mode changes, and round completion cancel pending work. The timer service uses the same identity check for each countdown. Speed mode shows five seconds at the start of each turn and schedules ticks only for human turns. When it reaches zero, the engine awards the point to the other player and the renderer displays the timeout result. CSS classes drive the existing animations without JavaScript animation timers.
+
+When extending the game, add state transitions to the engine, effects and input coordination to the controller, and markup updates to the renderer or theme manager. Use snapshots and the existing service interfaces when adding tests. The replaceable clock and random function support deterministic tests of time and AI move selection.
 
 ## AI and hints
 
-Minimax scores each position from the requesting player's perspective. A win scores `10 - depth`, a loss scores `depth - 10`, and a draw scores `0`. Depth counts the moves simulated from the current board. This makes a guaranteed win outrank a draw, a draw outrank a defeat, and a faster win or a later unavoidable defeat score higher. Equal scores use the first legal cell in row-major order.
-
-Alpha-beta pruning tracks the best lower and upper bounds the two players can already guarantee. When those bounds meet or cross, the remaining moves in that branch cannot improve the decision. The search copies the live board once and undoes each simulated move before exploring another branch or cutting off the search.
-
-The bot uses the selected difficulty when its pending move runs. The random branch samples uniformly from the empty cells.
+Minimax scores positions from the requesting player's perspective. A win scores `10 - depth`, a loss scores `depth - 10`, and a draw scores `0`. Depth counts simulated moves from the current board. The search prefers faster wins and later unavoidable defeats. When scores are equal, it chooses the earliest legal cell in row-major order. Alpha-beta pruning cuts off branches whose remaining moves cannot improve the choice. The search copies the input once and undoes each simulated move before proceeding.
 
 | Difficulty | Minimax move | Random legal move |
 | --- | ---: | ---: |
@@ -50,41 +97,60 @@ The bot uses the selected difficulty when its pending move runs. The random bran
 | Advanced | 75% | 25% |
 | Expert | 100% | 0% |
 
-Hints always use Minimax for the current player. In single-player mode, hints are available during the human's turn. Finished rounds have no hints. Expert's undefeated result covers legal moves on the board. Speed mode can also award a round on a timeout.
+Hints use Minimax for the player to move. They are available in active rounds and during the human turn in single-player mode. Expert's undefeated result applies to legal board moves. Speed mode can also award rounds on timeouts.
 
 ## Tests
 
-Run both suites from the repository root.
+Use Node.js 20+ for the dependency-free unit tests. The Chromium suite uses Python 3.11+, Playwright for Python 1.45+, and Chromium. By default it uses `/usr/bin/chromium`. Set `CHROMIUM_PATH` to a different executable if needed. All commands run from the repository root.
 
 ```sh
-node --test tests/ai.test.cjs
-python3 -B -m unittest discover -s tests -v
+npm test
+npm run test:browser
 ```
 
-The AI suite uses the built-in test runner in Node.js 20+. It compares scores and optimal moves against an independent unpruned solver on all 4,520 distinct reachable nonterminal positions. It also explores all 569 completed human move sequences against Expert as O and finds 386 O wins, 183 draws, and zero X wins.
+The AI tests import `aiEngine.js` directly. The independent, unpruned oracle covers 4,520 reachable nonterminal boards, including exact row-major tie-breaking. The Expert test uses the computer selection function and explores 569 completed human move sequences against Expert as O. It found 386 O wins, 183 draws, and zero X wins.
 
-The browser suite uses Python 3.11+, Playwright 1.45+ for Python, and Chromium. It starts a local HTTP server automatically and includes the five Phase 1 regressions. Set `CHROMIUM_PATH` if Chromium is installed somewhere other than `/usr/bin/chromium`. The tests use controlled random rolls and a virtual browser clock. Sound checks cover browser audio execution and oscillator scheduling.
+The browser suite starts a static server at an ephemeral port and loads `/TicTacToe/`. It uses a virtual clock and controlled random rolls. Network checks cover local module and stylesheet requests. Layout checks use system font fallbacks. Sound checks exercise Web Audio with a real Chromium pointer gesture and observe oscillator types and context state.
+
+| Coverage on `main` | Phase 3 coverage |
+| --- | --- |
+| 15 AI tests covering tactics, terminal positions, board protection, the exhaustive oracle, and Expert | All 15 retained, with exact tie-breaking and production Expert selection. Added random empty-cell sampling and terminal selection tests. |
+| 14 browser scenarios covering cancellation, stale rounds, timeout, multiple wins, all difficulties, hints, draws, scoring, themes, audio, and dialogue | All 14 retained. Observable marks, scores, announcements, timer handles, and oscillator contexts replace classic script globals. Two new scenarios cover nested-path layout and timer and listener lifecycle. |
+| No standalone engine or controller tests | 18 engine tests and three controller and timer lifecycle tests. |
 
 ## Minimax benchmark
 
 ```sh
-node tests/benchmark-ai.cjs
+npm run benchmark
 ```
 
-The script reads the original search from Git commit `1fa17c6`, which must be available locally. The depth-based variants use the same scoring and row-major move order. The unpruned variant disables only the cutoff. Search calls include the root position. Each pruned branch is a skipped legal sibling move. Its descendants are excluded from the count. Instrumentation runs only in the benchmark.
+The benchmark runs the original Phase 1 search as a local fixture from commit `1fa17c6` and calls the extracted Minimax directly. The depth-based runs use the same scoring, row-major move order, and bound updates. The unpruned run disables the cutoff through an option. Counter collection is separate from timing, and the benchmark checks the depth-based counts against Phase 2.
 
-Measured in Codex Cloud using Node.js v24.22.3. Times are median milliseconds per search over nine batches after warmup and will vary by machine and runtime.
+The early position is the empty board with X to move. The midgame position is `XOOEEEEXE` with X to move. The late position is `XOXOOXXEE` with O to move. `E` indicates an empty cell. Search calls include the root, and pruned branches count skipped legal siblings without their descendants.
 
-| Position | Algorithm | Search calls | Terminal states | Pruned branches | Median ms | Fewer calls vs. depth-based unpruned |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Early | Original | 549,946 | 255,168 | 0 | 99.81020 | 0.00% |
-| Early | Depth-based unpruned | 549,946 | 255,168 | 0 | 66.18240 | 0.00% |
-| Early | Depth-based alpha-beta | 20,866 | 8,453 | 7,788 | 2.11873 | 96.21% |
-| Mid | Original | 234 | 102 | 0 | 0.03537 | 0.00% |
-| Mid | Depth-based unpruned | 234 | 102 | 0 | 0.02111 | 0.00% |
-| Mid | Depth-based alpha-beta | 104 | 39 | 32 | 0.00896 | 55.56% |
-| Late | Original | 4 | 2 | 0 | 0.00057 | 0.00% |
-| Late | Depth-based unpruned | 4 | 2 | 0 | 0.00045 | 0.00% |
-| Late | Depth-based alpha-beta | 4 | 2 | 0 | 0.00048 | 0.00% |
+| Position | Depth-based variant | Search calls | Terminal states | Pruned branches | Fewer calls with pruning |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Early | Unpruned | 549,946 | 255,168 | 0 | |
+| Early | Alpha-beta | 20,866 | 8,453 | 7,788 | 96.21% |
+| Mid | Unpruned | 234 | 102 | 0 | |
+| Mid | Alpha-beta | 104 | 39 | 32 | 55.56% |
+| Late | Unpruned | 4 | 2 | 0 | |
+| Late | Alpha-beta | 4 | 2 | 0 | 0% |
 
-The early position is the empty board with X to move. The midgame position is `XOOEEEEXE` with X to move. The late position is `XOXOOXXEE` with O to move. The strings list cells in row-major order and use `E` for empty cells.
+The original search had the same call and terminal counts as the depth-based unpruned search on these positions. The archived Phase 2 report for the original search measured 99.81020 ms early, 0.03537 ms mid, and 0.00057 ms late. That report measured the Phase 2 unpruned search at 66.18240, 0.02111, and 0.00045 ms, and alpha-beta at 2.11873, 0.00896, and 0.00048 ms.
+
+For the Phase 3 comparison, both revisions ran in Codex Cloud on Node.js v24.22.3. Each run warms up the search and reports the median milliseconds per search over nine batches. The table uses the median from three paired runs. Millisecond values can vary with machine load, runtime, and JIT warmup, especially at sub-microsecond timings.
+
+| Position | Variant | Phase 2 median ms | Phase 3 median ms |
+| --- | --- | ---: | ---: |
+| Early | Original fixture | 39.83382 | 40.41254 |
+| Early | Depth-based unpruned | 30.98820 | 34.88741 |
+| Early | Depth-based alpha-beta | 1.08367 | 1.26188 |
+| Mid | Original fixture | 0.01301 | 0.01360 |
+| Mid | Depth-based unpruned | 0.00931 | 0.01087 |
+| Mid | Depth-based alpha-beta | 0.00408 | 0.00466 |
+| Late | Original fixture | 0.00025 | 0.00024 |
+| Late | Depth-based unpruned | 0.00019 | 0.00020 |
+| Late | Depth-based alpha-beta | 0.00020 | 0.00020 |
+
+Early alpha-beta timings ranged from 1.08302 to 1.13737 ms in Phase 2 and from 1.25787 to 1.33611 ms in Phase 3. Search counts, selected moves, and scores stayed consistent. The refactored early and midgame searches took longer in these runs, with a median increase below 0.2 ms for the pruned search.
