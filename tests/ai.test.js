@@ -1,8 +1,7 @@
-const assert = require('node:assert/strict');
-const test = require('node:test');
-const {loadMinimax} = require('./load-game.cjs');
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {chooseComputerMove, minimax} from '../src/core/aiEngine.js';
 
-const minimax = loadMinimax();
 const lines = ['012', '345', '678', '036', '147', '258', '048', '246'];
 const otherPlayer = player => player === 'X' ? 'O' : 'X';
 const legalMoves = board => [...board.keys()].filter(index => board[index] === 'E');
@@ -99,6 +98,9 @@ test('alpha-beta agrees with the oracle on every reachable nonterminal board', t
         assert.ok(moves.some(move => move.index === index && move.score === expectedScore),
             `${position}, ${player} to move, selected index ${index}`);
 
+        assert.equal(index, moves.find(move => move.score === expectedScore).index,
+            `${position}, ${player} to move, first optimal move`);
+
         for (const move of moves) {
             visit(withMove(board, move.index, player), otherPlayer(player));
         }
@@ -120,7 +122,7 @@ test('Expert as O never loses against any legal sequence of X moves', t => {
         }
 
         if (player === 'O') {
-            const {index} = minimax(board, player);
+            const index = chooseComputerMove(board, player, 1, () => 0.999);
             assert.equal(board[index], 'E');
             play(withMove(board, index, player), 'X');
             return;
@@ -135,4 +137,19 @@ test('Expert as O never loses against any legal sequence of X moves', t => {
     assert.equal(results.X, 0);
     assert.ok(results.O > 0 && results.draw > 0);
     t.diagnostic(`${results.X} X wins, ${results.O} O wins, ${results.draw} draws.`);
+});
+
+test('the random branch samples each empty cell in row-major order', () => {
+    const board = Object.freeze([...'XEOEEXEOE']);
+    const empty = [1, 3, 4, 6, 8];
+    for (const [bucket, index] of empty.entries()) {
+        const rolls = [0, (bucket + 0.5) / empty.length];
+        assert.equal(chooseComputerMove(board, 'X', 0, () => rolls.shift()), index);
+    }
+});
+
+test('computer selection returns no move in completed positions', () => {
+    for (const position of ['XXXOOEEEE', 'XOXOXXOXO']) {
+        assert.equal(chooseComputerMove([...position], 'O', 0, () => 0), undefined);
+    }
 });
