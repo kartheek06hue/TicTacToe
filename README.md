@@ -13,7 +13,7 @@ The board stays square as the layout changes. Round scores, the current turn, an
 | Retro Arcade | Pixel headlines, block-shaped tiles, coral X marks, and cyan O marks. |
 | Monochrome Minimal | Light neutral surfaces, blue X marks, and teal O marks. |
 
-One stylesheet defines shared tokens for surfaces, text, player marks, focus, feedback, and motion. Theme classes replace those tokens. Glass uses a solid surface when backdrop filters are unavailable. Orbitron and Press Start 2P are local Latin WOFF2 display fonts with system fallbacks and SIL Open Font License notices in `assets/`. The default theme uses the system font stack and starts without a font download.
+One stylesheet defines shared tokens for surfaces, text, player marks, focus, feedback, and motion. Theme classes replace those tokens. Glass limits backdrop blur to the settings card to reduce rendering work. Solid surfaces provide the fallback when backdrop filters are unavailable. Orbitron and Press Start 2P are local Latin WOFF2 display fonts with system fallbacks and SIL Open Font License notices in `assets/`. The default theme uses the system font stack and starts without a font download.
 
 ## Controls and accessibility
 

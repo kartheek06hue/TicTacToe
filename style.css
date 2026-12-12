@@ -271,8 +271,9 @@ h1 {
 @supports (backdrop-filter: blur(8px)) {
     .theme-glass .panel {
         background: var(--surface-glass);
-        backdrop-filter: blur(8px);
     }
+
+    .theme-glass .settings { backdrop-filter: blur(8px); }
 }
 
 h2 { font-size: 1.125rem; letter-spacing: -.02em; line-height: 1.3; }
