@@ -8,12 +8,12 @@ const lines = {
     hint: ["Need a hint? Fine, take a look!"]
 };
 
-export function createBotDialogue(element) {
+export function createBotDialogue(element, panel) {
     let visible = false;
 
     function setVisible(enabled) {
         visible = enabled;
-        element.style.display = enabled ? 'block' : 'none';
+        panel.hidden = !enabled;
     }
 
     function speak(category) {

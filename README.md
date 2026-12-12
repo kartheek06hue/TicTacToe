@@ -1,6 +1,30 @@
 # Tic Tac Toe
 
-A static browser game with local two-player play, five computer difficulties, move hints, a five-second turn timer, scores, Web Audio effects, and four themes.
+A lightweight browser game for two people on the same device or one person against the computer. Play with a mouse, touch, or keyboard.
+
+## The game screen
+
+The board stays square as the layout changes. Round scores, the current turn, and the board controls sit together. Game settings and computer dialogue sit beside the board on wider screens and below it on phones. Completed rounds stay on screen until you start the next round.
+
+| Theme | Appearance |
+| --- | --- |
+| Glassmorphism | Midnight-blue glass surfaces with periwinkle X marks and teal O marks. |
+| Cyberpunk Neon | A violet grid, cyan X marks, magenta O marks, and Orbitron headlines. |
+| Retro Arcade | Pixel headlines, block-shaped tiles, coral X marks, and cyan O marks. |
+| Monochrome Minimal | Light neutral surfaces, blue X marks, and teal O marks. |
+
+One stylesheet defines shared tokens for surfaces, text, player marks, focus, feedback, and motion. Theme classes replace those tokens. Glass uses a solid surface when backdrop filters are unavailable. Orbitron and Press Start 2P are local Latin WOFF2 display fonts with system fallbacks and SIL Open Font License notices in `assets/`. The default theme uses the system font stack and starts without a font download.
+
+## Controls and accessibility
+
+- **Single player** puts you on X against the computer on O. Choose from five computer difficulties in Game settings. **Two players** lets you share this device.
+- **Hint** marks a suggested cell and names its row and column. It is available during a human turn in an unfinished round.
+- **New round** clears the board and keeps the scores. Switching game modes also starts a new round and keeps the scores. **Theme** changes the appearance while the current round continues.
+- **Speed mode** starts a new round and allows five seconds per human turn. The countdown pauses while the computer moves. A timeout awards the round to the other player.
+- Use **Tab** and **Shift + Tab** to enter or leave the board and move among controls. Inside the board, use the **arrow keys** to move and **Enter** or **Space** to place a mark. Occupied cells can still receive arrow-key focus. New round keeps focus on the activated control.
+- Each cell exposes its row, column, and mark. Live regions announce turn changes, outcomes and the updated score, and requested hints. Countdown ticks stay outside the turn announcements. The interface honors reduced motion and includes styles for forced colors.
+
+The responsive layout has been exercised in Chromium from 320 to 1920 CSS pixels, with touch emulation, a short landscape viewport, and 200% desktop zoom. Screen-reader behavior still needs verification with a dedicated assistive technology client.
 
 ## Run the game
 
@@ -22,6 +46,7 @@ TicTacToe/
 ├── index.html
 ├── package.json
 ├── style.css
+├── assets/                     # Local display fonts and licenses
 ├── src/
 │   ├── main.js
 │   ├── config.js
@@ -45,7 +70,8 @@ TicTacToe/
     │   └── originalMinimax.js
     ├── gameEngine.test.js
     ├── lifecycle.test.js
-    └── test_game.py
+    ├── test_game.py            # Original Chromium scenarios and shared harness
+    └── test_premium_ui.py      # Keyboard, status, accessibility, and layout regressions
 ```
 
 ## Architecture
@@ -110,7 +136,19 @@ npm run test:browser
 
 The AI tests import `aiEngine.js` directly. The independent, unpruned oracle covers 4,520 reachable nonterminal boards, including exact row-major tie-breaking. The Expert test uses the computer selection function and explores 569 completed human move sequences against Expert as O. It found 386 O wins, 183 draws, and zero X wins.
 
-The browser suite starts a static server at an ephemeral port and loads `/TicTacToe/`. It uses a virtual clock and controlled random rolls. Network checks cover local module and stylesheet requests. Layout checks use system font fallbacks. Sound checks exercise Web Audio with a real Chromium pointer gesture and observe oscillator types and context state.
+The browser suite starts a static server at an ephemeral port and loads `/TicTacToe/`. It uses a virtual clock and controlled random rolls. Network checks cover local styles, all 11 modules, and the two display fonts. A font failure scenario exercises the fallback. Sound checks exercise Web Audio with a real Chromium pointer gesture and observe oscillator types and context state.
+
+### Phase 4 test mapping
+
+All 38 existing unit and lifecycle scenarios and all 16 original Chromium scenarios remain in the suite. The browser assertions below follow the updated interface.
+
+| Original coverage | Phase 4 assertion |
+| --- | --- |
+| Results in `#announce` and score elements | Assert the visible result, using human and computer labels in single player. The added suite checks the score announcement, outcome styling, and winning-cell names. |
+| `popIn` and `hintPulse` on the card | Assert the same named animations on the mark or hint pseudo-element. Added checks cover retained move animation identity on theme changes and reduced motion. |
+| Existing theme font families | Check the heading's computed family. Added checks verify local font loads and successful play with the font requests blocked. |
+| Desktop and mobile control positions | Scroll to each control and verify it fits in the viewport. The added suite checks square boards, equal cells, unclipped text, target sizes and horizontal overflow across eight sizes and four themes. |
+| Blank announcement in an active round | Check the current turn text. The added suite checks game status, thinking, timer progress and urgency, keyboard play and focus, legal-move prevention, hint announcements, and touch controls. |
 
 | Coverage on `main` | Phase 3 coverage |
 | --- | --- |

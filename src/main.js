@@ -13,7 +13,7 @@ const controller = createGameController({
     renderer,
     timer: createTimerManager(),
     audio: createAudioManager(window.AudioContext || window.webkitAudioContext),
-    dialogue: createBotDialogue(document.getElementById('bot-dialogue'))
+    dialogue: createBotDialogue(document.getElementById('bot-dialogue'), document.getElementById('opponent'))
 });
 
 renderer.bindControls(controller);
