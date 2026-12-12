@@ -34,3 +34,13 @@ A simple, interactive two-player Tic Tac Toe game built with HTML, CSS, and Java
 ## Live Demo
 
 [https://kartheek06hue.github.io/TicTacToe/]
+
+## Browser regression tests
+
+From the repository root, run:
+
+```sh
+python3 -B -m unittest discover -s tests -v
+```
+
+The tests use Python 3.11+, Playwright 1.45+ for Python, and Chromium. They start a local HTTP server automatically. If Chromium is installed somewhere other than `/usr/bin/chromium`, set `CHROMIUM_PATH` to its executable. These tools are only needed for testing.

@@ -8,6 +8,7 @@ const winner = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
 let isSinglePlayer = false; 
 let isComputerThinking = false; 
 let isGameOver = false;
+let computerMoveTimeout;
 
 // Score Tracking
 let scoreX = 0;
@@ -168,7 +169,7 @@ const handleMove = (element) => {
             if (isSinglePlayer && turn === 'O') {
                 isComputerThinking = true;
                 triggerBotSpeech('move');
-                setTimeout(makeComputerMove, 500); 
+                computerMoveTimeout = setTimeout(makeComputerMove, 500);
             } else {
                 isComputerThinking = false;
             }
@@ -177,18 +178,20 @@ const handleMove = (element) => {
 }
 
 function checkWinCondition() {
-    winner.forEach(([ind1,ind2,ind3]) => {
-        if(board_array[ind1] != 'E' && board_array[ind1] === board_array[ind2] && board_array[ind2] === board_array[ind3]) {
-            endGame(board_array[ind1], [ind1, ind2, ind3]);
-        }
-    });
+    const winningIndices = winner
+        .filter(line => line.every(index => board_array[index] === turn))
+        .flat();
 
-    if(turns === 9 && !isGameOver) {
-        endGame('Tie', null);
+    if (winningIndices.length > 0) {
+        endGame(turn, winningIndices);
+    } else if (turns === 9) {
+        endGame('Tie');
     }
 }
 
-function endGame(result, winningIndices) {
+function endGame(result, winningIndices = [], announcement) {
+    if (isGameOver) return;
+
     isGameOver = true;
     clearInterval(timerInterval);
     container.removeEventListener('click', call_back);
@@ -200,12 +203,10 @@ function endGame(result, winningIndices) {
         playSound('tick');
         triggerBotSpeech('tie');
     } else {
-        document.getElementById('announce').innerText = `Player ${result} is Winner!`;
-        
-        if (winningIndices) {
-            document.getElementById(`${winningIndices[0]}`).classList.add('winning-card');
-            document.getElementById(`${winningIndices[1]}`).classList.add('winning-card');
-            document.getElementById(`${winningIndices[2]}`).classList.add('winning-card');
+        document.getElementById('announce').innerText = announcement ?? `Player ${result} is Winner!`;
+
+        for (const index of winningIndices) {
+            document.getElementById(`${index}`).classList.add('winning-card');
         }
 
         if (result === 'X') {
@@ -258,17 +259,16 @@ function startTimer() {
         playSound('tick');
         
         if (timeLeft <= 0) {
-            clearInterval(timerInterval);
-            let winningPlayer = (turn === 'X') ? 'O' : 'X';
-            document.getElementById('announce').innerText = `Time's Up! Player ${winningPlayer} Wins.`;
-            endGame(winningPlayer, null);
+            const winningPlayer = (turn === 'X') ? 'O' : 'X';
+            endGame(winningPlayer, [], `Time's Up! Player ${winningPlayer} Wins.`);
         }
     }, 1000);
 }
 
 // --- COMPUTER BOT LOGIC ---
 function makeComputerMove() {
-    if (isGameOver) return;
+    computerMoveTimeout = undefined;
+    if (!isSinglePlayer || turn !== 'O' || isGameOver) return;
 
     let emptyCells = [];
     for (let i = 0; i < board_array.length; i++) {
@@ -369,6 +369,9 @@ container.addEventListener('click', call_back);
 
 // --- RESTART LOGIC ---
 function restartGame() {
+    clearTimeout(computerMoveTimeout);
+    computerMoveTimeout = undefined;
+
     board_array = new Array(9).fill('E');
     for(let i = 0; i < 9; i++) {
         const card = document.getElementById(`${i}`);
