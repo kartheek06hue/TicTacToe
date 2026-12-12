@@ -234,8 +234,8 @@ hintBtn.addEventListener('click', () => {
     if (isGameOver || isComputerThinking) return;
 
     clearHints();
-    let bestSpot = minimax(board_array, turn).index;
-    if (bestSpot !== undefined && bestSpot !== null) {
+    const {index: bestSpot} = minimax(board_array, turn);
+    if (bestSpot !== undefined) {
         document.getElementById(`${bestSpot}`).classList.add('hint-card');
         if (isSinglePlayer) {
             botDialogue.innerText = '"Need a hint? Fine, take a look!"';
@@ -270,25 +270,26 @@ function makeComputerMove() {
     computerMoveTimeout = undefined;
     if (!isSinglePlayer || turn !== 'O' || isGameOver) return;
 
-    let emptyCells = [];
+    const emptyCells = [];
     for (let i = 0; i < board_array.length; i++) {
         if (board_array[i] === 'E') emptyCells.push(i);
     }
     if (emptyCells.length === 0) return;
 
     let chosenCellId;
-    let perfectPlayProbability = parseFloat(document.getElementById('difficulty').value);
-    let randomRoll = Math.random(); 
+    const perfectPlayProbability = parseFloat(document.getElementById('difficulty').value);
+    const randomRoll = Math.random();
 
     if (randomRoll < perfectPlayProbability) {
         chosenCellId = minimax(board_array, 'O').index;
     } else {
-        let randomIndex = Math.floor(Math.random() * emptyCells.length);
+        const randomIndex = Math.floor(Math.random() * emptyCells.length);
         chosenCellId = emptyCells[randomIndex];
     }
 
-    let chosenElement = document.getElementById(`${chosenCellId}`);
-    handleMove(chosenElement);
+    if (chosenCellId !== undefined) {
+        handleMove(document.getElementById(`${chosenCellId}`));
+    }
 }
 
 // Minimax Helper
@@ -302,58 +303,47 @@ function checkWinForAlgorithm(board, player) {
     return false;
 }
 
-// Minimax Algorithm
-function minimax(newBoard, player) {
-    let availSpots = [];
-    for (let i = 0; i < newBoard.length; i++) {
-        if (newBoard[i] === 'E') availSpots.push(i);
-    }
+function minimax(board, player) {
+    const opponent = player === 'X' ? 'O' : 'X';
+    const simulatedBoard = board.slice();
+    let bestIndex;
 
-    if (checkWinForAlgorithm(newBoard, 'X')) {
-        return {score: -10}; 
-    } else if (checkWinForAlgorithm(newBoard, 'O')) {
-        return {score: 10};  
-    } else if (availSpots.length === 0) {
-        return {score: 0};   
-    }
+    function search(currentPlayer, depth, alpha, beta) {
+        // Scores are relative to the requesting player. Depth counts simulated moves.
+        if (checkWinForAlgorithm(simulatedBoard, player)) return 10 - depth;
+        if (checkWinForAlgorithm(simulatedBoard, opponent)) return depth - 10;
+        if (!simulatedBoard.includes('E')) return 0;
 
-    let moves = [];
-    for (let i = 0; i < availSpots.length; i++) {
-        let move = {};
-        move.index = availSpots[i];
-        newBoard[availSpots[i]] = player;
+        const maximizing = currentPlayer === player;
+        const nextPlayer = maximizing ? opponent : player;
+        let bestScore = maximizing ? -Infinity : Infinity;
 
-        if (player === 'O') {
-            let result = minimax(newBoard, 'X');
-            move.score = result.score;
-        } else {
-            let result = minimax(newBoard, 'O');
-            move.score = result.score;
-        }
+        for (let index = 0; index < simulatedBoard.length; index++) {
+            if (simulatedBoard[index] !== 'E') continue;
 
-        newBoard[availSpots[i]] = 'E';
-        moves.push(move);
-    }
+            simulatedBoard[index] = currentPlayer;
+            const score = search(nextPlayer, depth + 1, alpha, beta);
+            simulatedBoard[index] = 'E';
 
-    let bestMove;
-    if (player === 'O') {
-        let bestScore = -10000;
-        for (let i = 0; i < moves.length; i++) {
-            if (moves[i].score > bestScore) {
-                bestScore = moves[i].score;
-                bestMove = i;
+            if (maximizing ? score > bestScore : score < bestScore) {
+                bestScore = score;
+                if (depth === 0) bestIndex = index;
             }
-        }
-    } else {
-        let bestScore = 10000;
-        for (let i = 0; i < moves.length; i++) {
-            if (moves[i].score < bestScore) {
-                bestScore = moves[i].score;
-                bestMove = i;
+
+            if (maximizing) {
+                alpha = Math.max(alpha, bestScore);
+            } else {
+                beta = Math.min(beta, bestScore);
             }
+            // The other player already has an alternative at least as good.
+            if (alpha >= beta) break;
         }
+
+        return bestScore;
     }
-    return moves[bestMove];
+
+    const score = search(player, 0, -Infinity, Infinity);
+    return {index: bestIndex, score};
 }
 
 // --- CLICK LISTENER ---

@@ -110,3 +110,201 @@ class GameTest(unittest.TestCase):
         self.assertEqual(self.marks(), [""] * 9)
         self.assertEqual(self.page.locator("#score-O").inner_text(), "1")
         self.assertEqual(self.page.locator(".winning-card").count(), 0)
+
+    def game_state(self):
+        return self.page.evaluate("""() => ({
+            board: [...board_array], turn, turns, scoreX, scoreO, scoreTies,
+            timeLeft, timerInterval, computerMoveTimeout, isGameOver
+        })""")
+
+    def hint_positions(self):
+        return self.page.locator(".hint-card").evaluate_all(
+            "(cards) => cards.map((card) => Number(card.id))"
+        )
+
+    def test_difficulty_probabilities_and_legal_moves(self):
+        self.click("#btn-1p")
+        difficulty = self.page.locator("#difficulty")
+        options = difficulty.locator("option").evaluate_all(
+            "(options) => options.map((option) => [option.text, option.value])"
+        )
+        self.assertEqual(options, [
+            ["Novice", "0"], ["Apprentice", "0.25"], ["Intermediate", "0.5"],
+            ["Advanced", "0.75"], ["Expert", "1"],
+        ])
+        for name, value in options:
+            probability = float(value)
+            cases = []
+            if probability > 0:
+                cases.append((probability - 0.001, 4))
+            if probability < 1:
+                cases.append((probability, 1))
+                cases.append((0.999, 1))
+            for roll, expected in cases:
+                with self.subTest(level=name, roll=roll):
+                    self.click("#restart")
+                    difficulty.select_option(value)
+                    self.play(0)
+                    self.page.evaluate("""(roll) => {
+                        const values = [roll, 0];
+                        Math.random = () => values.shift() ?? 0;
+                    }""", roll)
+                    self.page.clock.run_for(500)
+                    expected_marks = ["X"] + [""] * 8
+                    expected_marks[expected] = "O"
+                    self.assertEqual(self.marks(), expected_marks)
+
+    def test_difficulty_change_uses_the_new_level_for_one_pending_move(self):
+        self.click("#btn-1p")
+        self.page.evaluate("Math.random = () => 0")
+        self.play(0)
+        self.page.clock.run_for(250)
+        self.page.locator("#difficulty").select_option("0")
+        self.page.clock.run_for(249)
+        self.assertEqual(self.marks(), ["X"] + [""] * 8)
+        self.page.clock.run_for(1)
+        self.assertEqual(self.marks(), ["X", "O"] + [""] * 7)
+        self.assertEqual(self.page.locator('.card.O.pop').evaluate(
+            "(card) => getComputedStyle(card).animationName"
+        ), "popIn")
+        self.page.clock.run_for(600)
+        self.assertEqual(self.marks(), ["X", "O"] + [""] * 7)
+
+    def test_hint_finds_immediate_wins_for_both_players_without_side_effects(self):
+        self.click("#speed-checkbox")
+        for moves, player, winning_positions in [
+            ((0, 1, 2, 3, 4, 7), "X", {6, 8}),
+            ((0, 1, 2, 4, 6), "O", {7}),
+        ]:
+            with self.subTest(player=player):
+                self.click("#restart")
+                self.play(*moves)
+                self.page.clock.run_for(1_000)
+                before = self.game_state()
+                marks = self.marks()
+                self.assertEqual(before["turn"], player)
+                self.assertEqual(before["timeLeft"], 4)
+                self.click("#hint-btn")
+                hinted, = self.hint_positions()
+                self.assertIn(hinted, winning_positions)
+                self.assertEqual(marks[hinted], "")
+                self.assertEqual(self.game_state(), before)
+                self.assertEqual(self.marks(), marks)
+                self.assertEqual(self.page.locator(".hint-card").evaluate(
+                    "(card) => getComputedStyle(card).animationName"
+                ), "hintPulse")
+                self.page.clock.run_for(1_000)
+                self.assertEqual(self.page.locator("#time-left").inner_text(), "3")
+                self.play(hinted)
+                self.assertEqual(self.hint_positions(), [])
+                self.assertEqual(self.page.locator("#announce").inner_text(),
+                                 f"Player {player} is Winner!")
+                self.click("#hint-btn")
+                self.assertEqual(self.hint_positions(), [])
+
+    def test_hint_blocks_an_immediate_threat(self):
+        self.play(0, 4, 1)
+        self.click("#hint-btn")
+        self.assertEqual(self.hint_positions(), [2])
+        self.assertEqual(self.marks()[2], "")
+
+    def test_hint_during_computer_turn_is_ignored(self):
+        self.click("#btn-1p")
+        self.play(0)
+        before = self.game_state()
+        dialogue = self.page.locator("#bot-dialogue").inner_text()
+        self.click("#hint-btn")
+        self.assertEqual(self.hint_positions(), [])
+        self.assertEqual(self.game_state(), before)
+        self.assertEqual(self.page.locator("#bot-dialogue").inner_text(), dialogue)
+        self.page.clock.run_for(500)
+        self.click("#hint-btn")
+        hinted, = self.hint_positions()
+        self.assertEqual(self.marks()[hinted], "")
+        self.assertEqual(self.page.locator("#bot-dialogue").inner_text(),
+                         '"Need a hint? Fine, take a look!"')
+
+    def test_full_draw_ignores_hints_and_retains_score_on_restart(self):
+        self.play(0, 1, 2, 4, 3, 5, 7, 6, 8)
+        before = self.game_state()
+        self.assertEqual(self.page.locator("#announce").inner_text(), "Tie Game!")
+        self.assertEqual(self.page.locator("#score-ties").inner_text(), "1")
+        self.click("#hint-btn")
+        self.assertEqual(self.hint_positions(), [])
+        self.assertEqual(self.game_state(), before)
+        self.click("#restart")
+        self.assertEqual(self.marks(), [""] * 9)
+        self.assertEqual(self.page.locator("#score-ties").inner_text(), "1")
+
+    def test_computer_cannot_move_after_human_wins(self):
+        self.click("#btn-1p")
+        self.page.locator("#difficulty").select_option("0")
+        self.page.evaluate("Math.random = () => 0.999")
+        for position in (0, 1):
+            self.play(position)
+            self.page.clock.run_for(500)
+        self.play(2)
+        result = self.marks()
+        self.assertEqual(result, ["X", "X", "X", "", "", "", "", "O", "O"])
+        self.page.clock.run_for(1_000)
+        self.assertEqual(self.marks(), result)
+        self.assertEqual(self.page.locator("#score-X").inner_text(), "1")
+        self.assertEqual(self.page.locator("#announce").inner_text(), "Player X is Winner!")
+
+    def test_themes_apply_without_resetting_the_board(self):
+        self.play(4)
+        theme_select = self.page.locator("#theme-select")
+        for theme, font in [
+            ("glass", "Lexend Deca"), ("cyberpunk", "Orbitron"),
+            ("arcade", "Press Start 2P"), ("minimal", "Lexend Deca"),
+        ]:
+            with self.subTest(theme=theme):
+                theme_select.select_option(f"theme-{theme}")
+                self.page.clock.run_for(300)
+                self.assertEqual(self.page.locator("body").get_attribute("class"),
+                                 f"theme-{theme}")
+                self.assertIn(font, self.page.locator("body").evaluate(
+                    "(body) => getComputedStyle(body).fontFamily"
+                ))
+                self.assertEqual(self.marks()[4], "X")
+
+    def test_web_audio_and_bot_dialogue_during_play(self):
+        self.page.evaluate("""() => {
+            Math.random = () => 0;
+            window.startedOscillators = [];
+            const createOscillator = AudioContext.prototype.createOscillator;
+            AudioContext.prototype.createOscillator = function () {
+                const oscillator = createOscillator.call(this);
+                const start = oscillator.start.bind(oscillator);
+                oscillator.start = (...args) => {
+                    start(...args);
+                    startedOscillators.push(oscillator.type);
+                };
+                return oscillator;
+            };
+        }""")
+        dialogue = self.page.locator("#bot-dialogue")
+        self.click("#btn-1p")
+        self.assertTrue(dialogue.is_visible())
+        self.assertEqual(dialogue.inner_text(), '"Let\'s see what you\'ve got!"')
+        # A real pointer click provides a browser user gesture for Web Audio.
+        cell = self.page.locator('[id="0"]').bounding_box()
+        self.page.mouse.click(cell["x"] + cell["width"] / 2, cell["y"] + cell["height"] / 2)
+        self.assertEqual(dialogue.inner_text(), '"Bold choice..."')
+        self.page.clock.run_for(500)
+        self.play(1)
+        self.page.clock.run_for(500)
+        self.play(3)
+        self.page.clock.run_for(500)
+        self.assertEqual(self.page.locator("#announce").inner_text(), "Player O is Winner!")
+        self.assertEqual(dialogue.inner_text(), '"Calculated victory!"')
+        self.assertEqual(self.page.evaluate("audioCtx.state"), "running")
+        self.assertEqual(self.page.evaluate("startedOscillators"), ["sine"] * 6 + ["sawtooth"])
+
+        self.click("#btn-2p")
+        self.assertTrue(dialogue.is_hidden())
+        self.play(0, 3, 1, 4, 2)
+        self.assertEqual(self.page.evaluate("startedOscillators.slice(-9)"), ["sine"] * 9)
+        self.click("#speed-checkbox")
+        self.page.clock.run_for(1_000)
+        self.assertEqual(self.page.evaluate("startedOscillators.at(-1)"), "triangle")
