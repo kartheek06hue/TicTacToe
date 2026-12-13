@@ -1,6 +1,8 @@
 # Phase 8 multiplayer design proposal
 
-Online multiplayer would add private, invite-based games between two browsers. It is a planning proposal. The current app supports single-player and local two-player play.
+**Status: deferred.** The current project scope is complete with single-player and local two-player play. Online multiplayer is an optional future enhancement, with no committed schedule, selected hosting provider or implementation. The design below is retained as a reference if development resumes.
+
+Online multiplayer would add private, invite-based games between two browsers.
 
 ## Requirements and authority
 
