@@ -12,17 +12,14 @@ See [architecture](architecture.md), [verification](quality.md), [screenshots](s
 - Built a quality suite of 144 distinct automated scenarios across Node, browser regression and accessibility auditing, with 99.37% core line coverage and a Chromium, Firefox and WebKit CI matrix.
 - Defined a release and rollback process for protected-main GitHub Pages deployment, with revision-aware smoke verification of served asset hashes, gameplay and fonts.
 
-## Proposed GitHub metadata
+## GitHub metadata
 
-The repository currently has the description **TicTacToe**, the [live Pages homepage](https://kartheek06hue.github.io/TicTacToe/) and no topics. The following are proposals for owner review.
+The repository description is **TicTacToe**, and the homepage is the live Pages site. [Live homepage](https://kartheek06hue.github.io/TicTacToe/)
 
-- **Description** — A dependency-free Tic-Tac-Toe browser game with unbeatable Expert Minimax in legal play, responsive themes, persistent analytics and cross-browser CI.
-- **Homepage** — Keep the current Pages URL.
-- **Topics** — `tic-tac-toe`, `javascript`, `html-css-javascript`, `minimax`, `alpha-beta-pruning`, `game-ai`, `web-game`, `responsive-design`, `accessibility`, `localstorage`, `playwright`, `github-actions`, `continuous-integration`, `github-pages`.
-- **Social preview** — The [actual Glassmorphism capture](_screenshots/glass.webp) provides reusable material for an optional repository preview.
+All 14 topics are applied. They are `tic-tac-toe`, `javascript`, `html-css-javascript`, `minimax`, `alpha-beta-pruning`, `game-ai`, `web-game`, `responsive-design`, `accessibility`, `localstorage`, `playwright`, `github-actions`, `continuous-integration` and `github-pages`.
 
-## Application licensing decision
+The owner can consider this expanded description for a future metadata update. “A Tic-Tac-Toe browser game with zero runtime package dependencies, optimal Expert Minimax in legal play, responsive themes, persistent analytics and cross-browser CI.” The Glassmorphism capture is an option for a social preview. [Glassmorphism capture](_screenshots/glass.webp)
 
-GitHub reports no application license and the repository has no application-level LICENSE file. Public visibility does not grant a general license to reuse or redistribute the application. Both bundled display fonts retain their existing SIL OFL notices.
+## Application licensing
 
-If the owner intends permissive reuse, **MIT** is a straightforward proposal for a small static app. **Apache-2.0** is another permissive option if an explicit patent grant and its notice terms matter. **GPL-3.0** fits an intent to retain source-sharing obligations for distributed derivatives. The owner can also keep current terms. Any application license requires an explicit owner decision and should describe its scope alongside separate font licenses.
+The owner approved MIT for the application material they can license. The bundled display fonts retain their respective SIL Open Font License 1.1 terms and notices. [Application license](../LICENSE) · [Orbitron notice](../assets/orbitron-OFL.txt) · [Press Start 2P notice](../assets/press-start-2p-OFL.txt)
