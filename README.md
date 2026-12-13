@@ -4,10 +4,13 @@ Play a friend on the same device or challenge the computer in a browser. Choose 
 
 **[Play the live game](https://kartheek06hue.github.io/TicTacToe/)**
 
+[![Latest release](https://img.shields.io/github/v/release/kartheek06hue/TicTacToe)](https://github.com/kartheek06hue/TicTacToe/releases/latest)
 [![CI on main](https://github.com/kartheek06hue/TicTacToe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kartheek06hue/TicTacToe/actions/workflows/ci.yml)
 [![Extended quality](https://github.com/kartheek06hue/TicTacToe/actions/workflows/performance.yml/badge.svg?branch=main)](https://github.com/kartheek06hue/TicTacToe/actions/workflows/performance.yml)
 [![Pages smoke test](https://github.com/kartheek06hue/TicTacToe/actions/workflows/deployment-smoke.yml/badge.svg?branch=main)](https://github.com/kartheek06hue/TicTacToe/actions/workflows/deployment-smoke.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+TicTacToe v1.0.0 was published on December 13, 2026, as the first stable MIT-licensed release. [GitHub release](https://github.com/kartheek06hue/TicTacToe/releases/tag/v1.0.0)
 
 ![Glassmorphism on desktop. A navy board shows two X marks in the top corners, two O marks in the center column and the next turn above the board.](docs/_screenshots/glass.webp)
 
@@ -43,16 +46,18 @@ Open `http://localhost:3000/`. To reproduce the GitHub Pages path, serve the par
 
 ## Documentation
 
-| Learn about                    | Read                                                                                                                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Design and module interfaces   | [Architecture](docs/architecture.md) · [Game engine](docs/game-engine.md) · [Decision records](docs/decisions.md)                                                                    |
-| Saved data and risk boundaries | [Persistence](docs/persistence.md) · [Privacy and security review](docs/privacy-security.md) · [Reporting policy](SECURITY.md)                                                       |
-| Testing and accessibility      | [Quality](docs/quality.md) · [Accessibility](docs/accessibility.md) · [Contributing](CONTRIBUTING.md)                                                                                |
-| Releases and operations        | [Changelog](CHANGELOG.md) · [Draft v1.0.0 notes](docs/release-notes-v1.0.0.md) · [Release process](docs/release-process.md) · [Production operations](docs/production-operations.md) |
+| Learn about                    | Read                                                                                                                                                                                   |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Design and module interfaces   | [Architecture](docs/architecture.md) · [Game engine](docs/game-engine.md) · [Decision records](docs/decisions.md)                                                                      |
+| Saved data and risk boundaries | [Persistence](docs/persistence.md) · [Privacy and security review](docs/privacy-security.md) · [Reporting policy](SECURITY.md)                                                         |
+| Testing and accessibility      | [Quality](docs/quality.md) · [Accessibility](docs/accessibility.md) · [Contributing](CONTRIBUTING.md)                                                                                  |
+| Releases and operations        | [Changelog](CHANGELOG.md) · [v1.0.0 release notes](docs/release-notes-v1.0.0.md) · [Release process](docs/release-process.md) · [Production operations](docs/production-operations.md) |
 
 ## Roadmap
 
-The first stable release, v1.0.0, is in preparation. Current multiplayer is local to one device. Online multiplayer is a design proposal. [Draft release notes](docs/release-notes-v1.0.0.md) · [Multiplayer design](docs/multiplayer-design.md)
+- **Available in v1.0.0.** Single-player and same-device two-player modes, with local statistics and match history.
+- **Completed through Phase 7.** Gameplay and AI improvements, native modules, responsive themes and keyboard controls, browser-local persistence, cross-browser CI and project documentation. [Changelog](CHANGELOG.md#100---2026-12-13)
+- **Next planned phase.** Phase 8 proposes invite-only online play with server-authoritative game state and reconnection, while preserving both offline modes. [Multiplayer design proposal](docs/multiplayer-design.md)
 
 ## License
 
