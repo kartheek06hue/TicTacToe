@@ -33,7 +33,8 @@ export function createGameController({game, renderer, timer, audio, dialogue, cl
     function finishRound(state) {
         timer.stop();
         cancelComputerMove();
-        renderer.render(state);
+        renderer.clearHints();
+        renderer.render(state, singlePlayer);
 
         const {winner} = state.result;
         if (winner === null) {
@@ -66,7 +67,6 @@ export function createGameController({game, renderer, timer, audio, dialogue, cl
     function applyMove(index, state, human = false) {
         if (!game.play(index)) return;
         if (human) audio.activate();
-        renderer.clearHints();
         audio.play('move', state.currentPlayer);
 
         const nextState = game.getState();
@@ -75,7 +75,8 @@ export function createGameController({game, renderer, timer, audio, dialogue, cl
             return;
         }
 
-        renderer.render(nextState);
+        renderer.clearHints();
+        renderer.render(nextState, singlePlayer);
         startTurnTimer(nextState);
         if (isComputerTurn(nextState)) {
             dialogue.speak('move');
@@ -93,7 +94,7 @@ export function createGameController({game, renderer, timer, audio, dialogue, cl
         game.restart();
         const state = game.getState();
         renderer.clearHints();
-        renderer.render(state);
+        renderer.render(state, singlePlayer);
         dialogue.speak('start');
         startTurnTimer(state);
     }

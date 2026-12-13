@@ -15,7 +15,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
         pass
 
 
-class GameTest(unittest.TestCase):
+class GameBrowserCase(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         root = Path(__file__).resolve().parents[1]
@@ -40,8 +40,6 @@ class GameTest(unittest.TestCase):
         self.errors = []
         self.page.on("pageerror", lambda error: self.errors.append(error))
         self.addCleanup(lambda: self.assertEqual(self.errors, []))
-        # The game uses system font fallbacks when Google Fonts is unavailable.
-        self.page.route("https://fonts.googleapis.com/**", lambda route: route.abort())
         start = datetime(2026, 1, 1, tzinfo=timezone.utc)
         self.page.clock.install(time=start)
         self.page.clock.pause_at(start + timedelta(seconds=1))
@@ -116,6 +114,22 @@ class GameTest(unittest.TestCase):
     def marks(self):
         return self.page.locator(".card").all_text_contents()
 
+    def visible_round(self):
+        return self.page.evaluate("""() => ({
+            marks: Array.from(document.querySelectorAll('.card'), card => card.textContent),
+            scores: Array.from(document.querySelectorAll('.score-box span'), score => score.textContent),
+            announcement: document.getElementById('announce').textContent,
+            timeLeft: Number(document.getElementById('time-left').textContent),
+            timers: testTimers()
+        })""")
+
+    def hint_positions(self):
+        return self.page.locator(".hint-card").evaluate_all(
+            "(cards) => cards.map((card) => Number(card.id))"
+        )
+
+
+class GameTest(GameBrowserCase):
     def test_restart_cancels_pending_computer_move(self):
         self.click("#btn-1p")
         self.play(0)
@@ -148,7 +162,7 @@ class GameTest(unittest.TestCase):
         self.assertEqual(self.page.locator("#score-X").inner_text(), "1")
         self.assertEqual(self.page.locator("#score-ties").inner_text(), "0")
         self.assertEqual(
-            self.page.locator("#announce").inner_text(), "Player X is Winner!"
+            self.page.locator("#announce").inner_text(), "Player X wins!"
         )
         self.assertEqual(
             self.page.locator(".winning-card").evaluate_all(
@@ -164,27 +178,13 @@ class GameTest(unittest.TestCase):
         self.page.clock.run_for(1)
         self.assertEqual(self.page.locator("#time-left").inner_text(), "0")
         self.assertEqual(
-            self.page.locator("#announce").inner_text(), "Time's Up! Player O Wins."
+            self.page.locator("#announce").inner_text(), "Time's up! Player O wins!"
         )
         self.play(0)
         self.page.clock.run_for(5_000)
         self.assertEqual(self.marks(), [""] * 9)
         self.assertEqual(self.page.locator("#score-O").inner_text(), "1")
         self.assertEqual(self.page.locator(".winning-card").count(), 0)
-
-    def visible_round(self):
-        return self.page.evaluate("""() => ({
-            marks: Array.from(document.querySelectorAll('.card'), card => card.textContent),
-            scores: Array.from(document.querySelectorAll('.score-box span'), score => score.textContent),
-            announcement: document.getElementById('announce').textContent,
-            timeLeft: Number(document.getElementById('time-left').textContent),
-            timers: testTimers()
-        })""")
-
-    def hint_positions(self):
-        return self.page.locator(".hint-card").evaluate_all(
-            "(cards) => cards.map((card) => Number(card.id))"
-        )
 
     def test_difficulty_probabilities_and_legal_moves(self):
         self.click("#btn-1p")
@@ -229,7 +229,7 @@ class GameTest(unittest.TestCase):
         self.page.clock.run_for(1)
         self.assertEqual(self.marks(), ["X", "O"] + [""] * 7)
         self.assertEqual(self.page.locator('.card.O.pop').evaluate(
-            "(card) => getComputedStyle(card).animationName"
+            "(card) => getComputedStyle(card, '::before').animationName"
         ), "popIn")
         self.page.clock.run_for(600)
         self.assertEqual(self.marks(), ["X", "O"] + [""] * 7)
@@ -256,7 +256,7 @@ class GameTest(unittest.TestCase):
                 self.assertEqual(self.visible_round(), before)
                 self.assertEqual(self.marks(), marks)
                 self.assertEqual(self.page.locator(".hint-card").evaluate(
-                    "(card) => getComputedStyle(card).animationName"
+                    "(card) => getComputedStyle(card, '::before').animationName"
                 ), "hintPulse")
                 self.page.clock.run_for(1_000)
                 self.assertEqual(self.page.locator("#time-left").inner_text(), "3")
@@ -264,7 +264,7 @@ class GameTest(unittest.TestCase):
                 self.assertEqual(self.marks()[hinted], player)
                 self.assertEqual(self.hint_positions(), [])
                 self.assertEqual(self.page.locator("#announce").inner_text(),
-                                 f"Player {player} is Winner!")
+                                 f"Player {player} wins!")
                 self.click("#hint-btn")
                 self.assertEqual(self.hint_positions(), [])
 
@@ -296,7 +296,7 @@ class GameTest(unittest.TestCase):
     def test_full_draw_ignores_hints_and_retains_score_on_restart(self):
         self.play(0, 1, 2, 4, 3, 5, 7, 6, 8)
         before = self.visible_round()
-        self.assertEqual(self.page.locator("#announce").inner_text(), "Tie Game!")
+        self.assertEqual(self.page.locator("#announce").inner_text(), "It's a draw!")
         self.assertEqual(self.page.locator("#score-ties").inner_text(), "1")
         self.click("#hint-btn")
         self.assertEqual(self.hint_positions(), [])
@@ -318,7 +318,7 @@ class GameTest(unittest.TestCase):
         self.page.clock.run_for(1_000)
         self.assertEqual(self.marks(), result)
         self.assertEqual(self.page.locator("#score-X").inner_text(), "1")
-        self.assertEqual(self.page.locator("#announce").inner_text(), "Player X is Winner!")
+        self.assertEqual(self.page.locator("#announce").inner_text(), "You win!")
 
     def test_themes_apply_without_resetting_the_board(self):
         self.play(4)
@@ -332,8 +332,8 @@ class GameTest(unittest.TestCase):
                 self.page.clock.run_for(300)
                 self.assertEqual(self.page.locator("body").get_attribute("class"),
                                  f"theme-{theme}")
-                self.assertIn(font, self.page.locator("body").evaluate(
-                    "(body) => getComputedStyle(body).fontFamily"
+                self.assertIn(font, self.page.locator("h1").evaluate(
+                    "(heading) => getComputedStyle(heading).fontFamily"
                 ))
                 self.assertEqual(self.marks()[4], "X")
 
@@ -367,7 +367,7 @@ class GameTest(unittest.TestCase):
         self.page.clock.run_for(500)
         self.play(3)
         self.page.clock.run_for(500)
-        self.assertEqual(self.page.locator("#announce").inner_text(), "Player O is Winner!")
+        self.assertEqual(self.page.locator("#announce").inner_text(), "Computer wins!")
         self.assertEqual(dialogue.inner_text(), '"Calculated victory!"')
         self.assertEqual(self.page.evaluate("oscillatorContexts[0].state"), "running")
         self.assertEqual(self.page.evaluate("new Set(oscillatorContexts).size"), 1)
@@ -393,7 +393,9 @@ class GameTest(unittest.TestCase):
                 self.assertEqual(self.page.locator(".card").count(), 9)
                 for selector in ("#container", "#restart", "#hint-btn", "#mode-selection",
                                  "#theme-select", "#difficulty", "#timer-display"):
-                    bounds = self.page.locator(selector).bounding_box()
+                    control = self.page.locator(selector)
+                    control.evaluate("(element) => element.scrollIntoView({block: 'center'})")
+                    bounds = control.bounding_box()
                     self.assertIsNotNone(bounds, selector)
                     self.assertGreaterEqual(bounds["x"], 0, selector)
                     self.assertGreaterEqual(bounds["y"], 0, selector)
@@ -418,7 +420,7 @@ class GameTest(unittest.TestCase):
         self.page.clock.run_for(4_999)
         self.assertEqual(self.visible_round()["timeLeft"], 1)
         self.page.clock.run_for(1)
-        self.assertEqual(self.visible_round()["announcement"], "Time's Up! Player O Wins.")
+        self.assertEqual(self.visible_round()["announcement"], "Time's up! Computer wins!")
         self.assertEqual(self.visible_round()["timers"], {"intervals": [], "timeouts": []})
         self.assertEqual(self.page.locator("#score-O").inner_text(), "1")
         self.click("#speed-checkbox")
@@ -427,7 +429,7 @@ class GameTest(unittest.TestCase):
         self.play(0)
         self.page.clock.run_for(5_000)
         self.assertEqual(self.page.locator("#score-O").inner_text(), "1")
-        self.assertEqual(self.visible_round()["announcement"], "")
+        self.assertEqual(self.visible_round()["announcement"], "Your turn")
         self.assertEqual(self.page.evaluate("testRegistrations"), {
             "container": 1, "btn-1p": 1, "btn-2p": 1, "restart": 1, "hint-btn": 1,
             "speed-checkbox": 1, "theme-select": 1,
