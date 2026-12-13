@@ -7,6 +7,7 @@ Play a friend on the same device or challenge the computer in a browser. Choose 
 [![CI on main](https://github.com/kartheek06hue/TicTacToe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/kartheek06hue/TicTacToe/actions/workflows/ci.yml)
 [![Extended quality](https://github.com/kartheek06hue/TicTacToe/actions/workflows/performance.yml/badge.svg?branch=main)](https://github.com/kartheek06hue/TicTacToe/actions/workflows/performance.yml)
 [![Pages smoke test](https://github.com/kartheek06hue/TicTacToe/actions/workflows/deployment-smoke.yml/badge.svg?branch=main)](https://github.com/kartheek06hue/TicTacToe/actions/workflows/deployment-smoke.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 ![Glassmorphism on desktop. A navy board shows two X marks in the top corners, two O marks in the center column and the next turn above the board.](docs/_screenshots/glass.webp)
 
@@ -49,8 +50,10 @@ Open `http://localhost:3000/`. To reproduce the GitHub Pages path, serve the par
 | Testing and accessibility      | [Quality](docs/quality.md) · [Accessibility](docs/accessibility.md) · [Contributing](CONTRIBUTING.md)                                                                                |
 | Releases and operations        | [Changelog](CHANGELOG.md) · [Draft v1.0.0 notes](docs/release-notes-v1.0.0.md) · [Release process](docs/release-process.md) · [Production operations](docs/production-operations.md) |
 
-## Roadmap and licensing
+## Roadmap
 
-The next proposed milestone is [v1.0.0](docs/release-notes-v1.0.0.md). [Online multiplayer](docs/multiplayer-design.md) is a design proposal. Current multiplayer is local to one device.
+The first stable release, v1.0.0, is in preparation. Current multiplayer is local to one device. Online multiplayer is a design proposal. [Draft release notes](docs/release-notes-v1.0.0.md) · [Multiplayer design](docs/multiplayer-design.md)
 
-The application has no established license. The locally hosted [Orbitron](assets/orbitron-OFL.txt) and [Press Start 2P](assets/press-start-2p-OFL.txt) fonts carry separate SIL Open Font License notices.
+## License
+
+The application is available under the [MIT License](LICENSE). Bundled third-party assets retain their own licenses. Both locally hosted fonts use the SIL Open Font License 1.1. [Orbitron notice](assets/orbitron-OFL.txt) · [Press Start 2P notice](assets/press-start-2p-OFL.txt)

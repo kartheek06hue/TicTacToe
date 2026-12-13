@@ -24,12 +24,13 @@ Preserve all paths under the `/TicTacToe/` prefix. The production entry uses a d
 | `src/ui/{analyticsElements,historyView,renderer,statisticsView,themeManager}.js`       | Browser rendering.                                              |
 | `assets/orbitron-latin-700.woff2`, `assets/press-start-2p-latin-400.woff2`             | Local font binaries for Cyberpunk Neon and Retro Arcade.        |
 | `assets/orbitron-OFL.txt`, `assets/press-start-2p-OFL.txt`                             | Font redistribution notices. Included alongside the font files. |
+| `LICENSE`                                                                              | MIT License for the application.                                |
 
 The nested-path browser regression and the smoke test check required assets and theme fonts against actual browser requests. The default application starts with 20 URLs for the entry, CSS and 18 JavaScript modules. Font requests are theme-dependent. The license texts are included for distribution and are outside startup requests. An artifact packager would copy this manifest verbatim and inspect the archive listing. Omit docs and screenshots, package dependencies and lockfiles, tests and fixtures, coverage, reports, environment files and secrets.
 
 ## Verify a deployment
 
-1. Record the approved merged main SHA. Check `CI` for that exact SHA and require all 11 jobs, including **Quality gate**. Check `pages-build-deployment` and the completed Pages build's `commit` and `status`.
+1. Record the approved merged main SHA. For v1.0.0, use the squash commit from the release-preparation PR and collect fresh evidence for that revision. Check `CI` for that exact SHA and require all 11 jobs, including **Quality gate**. Check `pages-build-deployment` and the completed Pages build's `commit` and `status`.
 2. Confirm `main` still points to the expected revision. Dispatch `gh workflow run deployment-smoke.yml --ref main`. Inspect the resulting run's `headSha` and conclusion. The workflow is main-only and passes the full run SHA to the smoke script.
 3. Check the `Verify public Pages release` job and smoke report. It creates a fresh browser context on each propagation retry, verifies a legal local round, restart, mode changes, Statistics and Match history, checks both local display fonts, requires all resources and records browser errors. It compares the HTML, CSS, JavaScript and font SHA-256 hashes to the checked revision and rejects unexpected resource URLs.
 4. Keep all three links with the release record. If publishes race, compare each run's head and the Pages build commit with the intended target. Repeat after the latest intended revision finishes deploying. Byte-identical commits can pass the same asset comparison, so Pages metadata establishes commit identity alongside the byte verification.
