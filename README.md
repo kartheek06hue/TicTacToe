@@ -1,5 +1,8 @@
 # Tic Tac Toe
 
+[![CI](https://github.com/kartheek06hue/TicTacToe/actions/workflows/ci.yml/badge.svg)](https://github.com/kartheek06hue/TicTacToe/actions/workflows/ci.yml)
+[![Extended quality](https://github.com/kartheek06hue/TicTacToe/actions/workflows/performance.yml/badge.svg)](https://github.com/kartheek06hue/TicTacToe/actions/workflows/performance.yml)
+
 A lightweight browser game for two people on the same device or one person against the computer. Play with a mouse, touch, or keyboard.
 
 ## The game screen
@@ -183,17 +186,18 @@ Hints use Minimax for the player to move. They are available in active rounds an
 
 ## Tests
 
-Use Node.js 20+ for the dependency-free unit tests. The Chromium suite uses Python 3.11+, Playwright for Python 1.45+, and Chromium. By default it uses `/usr/bin/chromium`. Set `CHROMIUM_PATH` to a different executable if needed. All commands run from the repository root.
+Development and QA run in the TicTacToe Codex Cloud workspace. Use Node 24.22.3 and Python 3.12. Install tooling with `npm ci` and `python3 -m pip install -r requirements-dev.txt` in a Cloud virtual environment. See the [quality guide](docs/quality.md) for the browser matrix, lint, formatting, coverage, accessibility, benchmarks, CI artifacts, Pages smoke testing, and branch protection.
 
 ```sh
 npm test
 npm run test:browser
 npm run benchmark
+npm run check
 ```
 
 The AI tests import `aiEngine.js` directly. The independent, unpruned oracle covers 4,520 reachable nonterminal boards, including exact row-major tie-breaking. The Expert test uses the computer selection function and explores 569 completed human move sequences against Expert as O. It found 386 O wins, 183 draws, and zero X wins.
 
-The browser suite starts a static server at an ephemeral port and loads `/TicTacToe/`. It uses a virtual clock and controlled random rolls. Network checks cover local styles, all 18 modules, and the two display fonts. A font failure scenario exercises the fallback. Sound checks exercise Web Audio with a real Chromium pointer gesture and observe oscillator types and context state.
+The browser suite starts a static server at an ephemeral port and loads `/TicTacToe/`. It uses a virtual clock and controlled random rolls. Network checks cover local styles, all 18 modules, and the two display fonts. A font failure scenario exercises the fallback. Sound checks exercise Web Audio with a real pointer gesture and observe oscillator types and context state.
 
 ### Phase 4 test mapping
 
