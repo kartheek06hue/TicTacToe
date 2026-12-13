@@ -2,6 +2,8 @@
 import argparse
 import hashlib
 import json
+import re
+import subprocess
 import time
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
@@ -17,12 +19,29 @@ FONTS = {"theme-cyberpunk": ("Orbitron", "assets/orbitron-latin-700.woff2"),
          "theme-arcade": ("Press Start 2P", "assets/press-start-2p-latin-400.woff2")}
 
 
+def release_assets(revision):
+    if revision:
+        paths = subprocess.check_output(
+            ["git", "ls-tree", "-r", "--name-only", revision, "--", "src"], cwd=ROOT, text=True
+        ).splitlines()
+    else:
+        paths = [path.relative_to(ROOT).as_posix() for path in (ROOT / "src").rglob("*.js")]
+    assets = {"": "index.html", "style.css": "style.css"}
+    assets.update({path: path for path in paths if path.endswith(".js")})
+    assets.update({font_file: font_file for _, font_file in FONTS.values()})
+    if revision:
+        return {
+            relative: hashlib.sha256(subprocess.check_output(
+                ["git", "show", f"{revision}:{path}"], cwd=ROOT
+            )).hexdigest()
+            for relative, path in assets.items()
+        }
+    return dict.fromkeys(assets)
+
+
 def verify_site(page, url, revision=None):
-    expected = {"": ROOT / "index.html", "style.css": ROOT / "style.css"}
-    expected.update({path.relative_to(ROOT).as_posix(): path for path in (ROOT / "src").rglob("*.js")})
-    local_resources = dict(expected)
-    local_resources.update({font_file: ROOT / font_file for _, font_file in FONTS.values()})
-    expected_urls = {urljoin(url, path): path for path in local_resources}
+    assets = release_assets(revision)
+    expected_urls = {urljoin(url, path): path for path in assets}
     errors, requests, responses = [], set(), {}
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.on("request", lambda request: requests.add(request.url))
@@ -52,7 +71,7 @@ def verify_site(page, url, revision=None):
         assert response and response.ok, f"Missing required resource: {remote}"
         if revision:
             actual = hashlib.sha256(response.body()).hexdigest()
-            expected_digest = hashlib.sha256(local_resources[relative].read_bytes()).hexdigest()
+            expected_digest = assets[relative]
             assert actual == expected_digest, f"Release bytes differ for {relative or 'index.html'} ({revision})"
     unexpected = requests - expected_urls.keys()
     assert not unexpected, f"Unexpected resource requests: {sorted(unexpected)}"
@@ -68,6 +87,8 @@ def main():
     parser.add_argument("--revision")
     parser.add_argument("--attempts", type=int, default=5, choices=range(1, 7))
     args = parser.parse_args()
+    if args.revision and not re.fullmatch(r"[0-9a-f]{40}", args.revision):
+        parser.error("--revision must be a full commit SHA")
     parsed = urlsplit(args.url)
     if args.url != PRODUCTION and (parsed.scheme != "http" or parsed.hostname != "127.0.0.1"
                                    or parsed.path != "/TicTacToe/" or parsed.query or parsed.fragment):

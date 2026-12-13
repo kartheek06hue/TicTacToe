@@ -70,6 +70,7 @@ test('seeded match stream retains 500 rounds and keeps its exact lifetime statis
             `seed=${seed}, match=${match.id}`
         );
     }
+    assert.ok(Buffer.byteLength(raw, 'utf8') <= 180_000, 'Maximum fixture storage budget exceeded');
     const reloaded = createStorageManager({getStorage});
     const snapshot = reloaded.getSnapshot();
     const expected = extendAggregate(createAggregate(), matches);

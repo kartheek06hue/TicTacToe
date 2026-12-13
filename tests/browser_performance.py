@@ -49,6 +49,7 @@ def sample(browser, url, size):
             const statisticsCalculationMs = measure(() => calculateStatistics(aggregate));
             const statisticsViewMs = measure(() => click('[data-view="statistics"]'));
             const historyViewMs = measure(() => click('[data-view="history"]'));
+            saved.preferences.theme = 'theme-arcade';
             const serializeAndWriteMs = measure(() => localStorage.setItem(key, JSON.stringify(saved)));
             return {ordinaryMoveMs, completeRoundMs, statisticsCalculationMs, statisticsViewMs, historyViewMs,
                 serializeAndWriteMs, storageBytes: new TextEncoder().encode(localStorage.getItem(key)).length,

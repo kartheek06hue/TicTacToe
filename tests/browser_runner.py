@@ -76,7 +76,7 @@ def run():
     (directory / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"{summary['engine']} {args.suite}: {summary['passed']} passed, "
           f"{summary['failed']} failed, {summary['skipped']} skipped, {blocked} blocked")
-    return 0 if planned and result.wasSuccessful() and result.testsRun == planned else 1
+    return 0 if planned and result.wasSuccessful() and len(result.passed) == planned else 1
 
 
 if __name__ == "__main__":
