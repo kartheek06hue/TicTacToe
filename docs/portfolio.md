@@ -6,6 +6,8 @@ The static browser application separates the rules engine, deterministic search,
 
 GitHub Actions runs linting, unit and invariant tests, coverage, browser regression, axe audits and deterministic resource and AI budgets. The protected-main process uses independent review, owner-authorized squash merges and a required Quality gate. The release correlated the exact commit with post-merge CI, the Pages deployment and a production smoke test that compared served asset hashes. [Quality checks](quality.md) · [Release process](release-process.md) · [Release verification](release-notes-v1.0.0.md#release-verification)
 
+The current project scope is complete. Online multiplayer is deferred without a committed schedule; the [design proposal](multiplayer-design.md) is retained for possible future work. The application remains a static browser game, not a networked multiplayer service.
+
 ## v1.0.0 engineering metrics
 
 | Area          | Verified results                                                                                                                                                                                                                           |

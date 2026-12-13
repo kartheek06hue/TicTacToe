@@ -5,6 +5,7 @@
 ### Changed
 
 - Synchronized repository documentation with the published v1.0.0 release.
+- Recorded project scope completion and deferred online multiplayer as an optional future enhancement.
 
 ## [1.0.0] - 2026-12-13
 

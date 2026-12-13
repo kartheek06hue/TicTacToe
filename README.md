@@ -57,7 +57,7 @@ Open `http://localhost:3000/`. To reproduce the GitHub Pages path, serve the par
 
 - **Available in v1.0.0.** Single-player and same-device two-player modes, with local statistics and match history.
 - **Completed through Phase 7.** Gameplay and AI improvements, native modules, responsive themes and keyboard controls, browser-local persistence, cross-browser CI and project documentation. [Changelog](CHANGELOG.md#100---2026-12-13)
-- **Next planned phase.** Phase 8 proposes invite-only online play with server-authoritative game state and reconnection, while preserving both offline modes. [Multiplayer design proposal](docs/multiplayer-design.md)
+- **Optional future enhancement (deferred).** The current project scope is complete. Online multiplayer is not scheduled; the invite-only, server-authoritative design remains available for future consideration. [Multiplayer design proposal](docs/multiplayer-design.md)
 
 ## License
 
