@@ -26,7 +26,8 @@ function fakeStorage(initial = null) {
 
 function setup(initial) {
     const adapter = fakeStorage(initial);
-    const open = () => createStorageManager({getStorage: () => adapter, newId: () => 'reset-1'});
+    let resets = 0;
+    const open = () => createStorageManager({getStorage: () => adapter, newId: () => `reset-${++resets}`});
     return {store: open(), adapter, open};
 }
 
@@ -113,6 +114,18 @@ test('newer snapshots remain byte-for-byte intact while session play continues',
     assert.equal(adapter.getItem(STORAGE_KEY), original);
 });
 
+test('only clear all can replace a newer schema, and it saves a fresh generation', () => {
+    const original = '{"schemaVersion":9,"future":"keep"}';
+    const {store, adapter, open} = setup(original);
+    assert.equal(store.reset('preferences'), false);
+    assert.equal(store.reset('progress'), false);
+    assert.equal(adapter.getItem(STORAGE_KEY), original);
+    assert.equal(store.reset('all'), true);
+    assert.equal(open().getStatus(), 'ready');
+    assert.equal(open().getProgress().id, 'reset-2');
+    assert.equal(JSON.parse(adapter.getItem(STORAGE_KEY)).schemaVersion, SCHEMA_VERSION);
+});
+
 test('version 0 migrates oldest-first history and preferences when next changed', () => {
     const base = [matchFixture(1), matchFixture(2, {outcome: 'draw'})];
     const {store, adapter, open} = setup(JSON.stringify({schemaVersion: 0, matches: base, preferences: {difficulty: 0}}));
@@ -139,6 +152,23 @@ test('quota failure keeps the prior disk snapshot and continues in memory', () =
     assert.equal(store.getStatus(), 'unavailable');
     record(store, matchFixture(3, {outcome: 'draw'}));
     assert.deepEqual(store.getProgress().scores, {X: 1, O: 1, ties: 1});
+    assert.equal(adapter.getItem(STORAGE_KEY), saved);
+    assert.deepEqual(open().getProgress().scores, {X: 1, O: 0, ties: 0});
+});
+
+test('a failed clear-all write clears only the in-memory session and keeps it playable', () => {
+    const {store, adapter, open} = setup();
+    store.updatePreferences({theme: 'theme-minimal'});
+    record(store, matchFixture(1));
+    const saved = adapter.getItem(STORAGE_KEY);
+    adapter.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); };
+    assert.equal(store.reset('all'), false);
+    assert.equal(store.getStatus(), 'unavailable');
+    assert.deepEqual(store.getSnapshot().preferences, DEFAULT_PREFERENCES);
+    assert.deepEqual(store.getSnapshot().recentMatches, []);
+    assert.deepEqual(store.getProgress(), {id: 'reset-1', scores: {X: 0, O: 0, ties: 0}});
+    assert.deepEqual(record(store, matchFixture(2, {outcome: 'O'})), {accepted: true, saved: false});
+    assert.deepEqual(store.getProgress().scores, {X: 0, O: 1, ties: 0});
     assert.equal(adapter.getItem(STORAGE_KEY), saved);
     assert.deepEqual(open().getProgress().scores, {X: 1, O: 0, ties: 0});
 });
@@ -333,7 +363,7 @@ test('no-op preference changes and reads avoid unnecessary writes', () => {
     assert.equal(adapter.writes, 0);
 });
 
-test('reset progress and preferences are scoped, and clear removes only the project key', () => {
+test('reset progress and preferences are scoped, and clear all replaces only project data', () => {
     const {store, adapter, open} = setup();
     store.updatePreferences({speedMode: true});
     record(store, matchFixture(1));
@@ -344,8 +374,16 @@ test('reset progress and preferences are scoped, and clear removes only the proj
     assert.equal(store.reset('preferences'), true);
     assert.equal(open().getSnapshot().preferences.speedMode, false);
     assert.equal(open().getProgress().scores.X, 1);
+    store.updatePreferences({speedMode: true, difficulty: 0.25, mode: MODES.single, theme: 'theme-minimal'});
     assert.equal(store.reset('all'), true);
-    assert.equal(adapter.getItem(STORAGE_KEY), null);
+    assert.deepEqual(JSON.parse(adapter.getItem(STORAGE_KEY)), {
+        schemaVersion: SCHEMA_VERSION,
+        preferences: DEFAULT_PREFERENCES,
+        archivedStatistics: createAggregate(),
+        recentMatches: [],
+        persistenceMetadata: {progressId: 'reset-2'}
+    });
+    assert.deepEqual(open().getProgress().scores, {X: 0, O: 0, ties: 0});
     assert.equal(adapter.getItem('other-project'), 'untouched');
 });
 
@@ -368,6 +406,23 @@ test('an external progress reset invalidates a round started under the previous 
     assert.deepEqual(staleTab.recordMatch(matchFixture(1), 'initial'), {accepted: false});
     assert.equal(staleTab.getProgress().id, 'reset-1');
     assert.equal(staleTab.getProgress().scores.X, 0);
+});
+
+test('clear all invalidates a stale round even if its tab first syncs after a new match', () => {
+    const {store, open} = setup();
+    record(store, matchFixture('before-clear'));
+    const staleTab = open();
+    const staleGeneration = staleTab.getProgress().id;
+
+    assert.equal(store.reset('all'), true);
+    const reopened = open();
+    const newMatch = matchFixture('after-clear', {outcome: 'O'});
+    assert.equal(record(reopened, newMatch).saved, true);
+
+    assert.equal(staleTab.sync().changedProgress, true);
+    assert.deepEqual(staleTab.recordMatch(matchFixture('stale'), staleGeneration), {accepted: false});
+    assert.deepEqual(staleTab.getProgress(), {id: 'reset-1', scores: {X: 0, O: 1, ties: 0}});
+    assert.deepEqual(open().getSnapshot().recentMatches, [newMatch]);
 });
 
 test('JSON export has canonical UTC metadata, lifetime aggregates and validated retained records', () => {

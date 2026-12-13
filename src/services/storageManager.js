@@ -123,20 +123,14 @@ export function createStorageManager({getStorage = () => globalThis.localStorage
         return {removed, changedProgress: removed || snapshot.persistenceMetadata.progressId !== previousProgress};
     }
 
-    function commit(next, nextLifetime, remove = false) {
+    function commit(next, nextLifetime, replaceNewer = false) {
         snapshot = next;
         lifetime = nextLifetime;
-        if (sessionOnly || status === 'newer' && !remove) return false;
+        if (sessionOnly || status === 'newer' && !replaceNewer) return false;
         try {
-            const storage = getStorage();
-            if (remove) {
-                if (raw !== null) storage.removeItem(STORAGE_KEY);
-                raw = null;
-            } else {
-                const serialized = JSON.stringify(next);
-                if (serialized !== raw) storage.setItem(STORAGE_KEY, serialized);
-                raw = serialized;
-            }
+            const serialized = JSON.stringify(next);
+            if (serialized !== raw) getStorage().setItem(STORAGE_KEY, serialized);
+            raw = serialized;
             status = 'ready';
             return true;
         } catch {
@@ -184,10 +178,9 @@ export function createStorageManager({getStorage = () => globalThis.localStorage
         lastLocalMatch = undefined;
         conflict = false;
         const next = emptySnapshot();
-        if (scope === 'progress') {
-            next.preferences = snapshot.preferences;
-            next.persistenceMetadata.progressId = newId();
-        }
+        // Persist the new generation even when all progress and customized preferences are cleared.
+        next.persistenceMetadata.progressId = newId();
+        if (scope === 'progress') next.preferences = snapshot.preferences;
         return commit(next, next.archivedStatistics, scope === 'all');
     }
 

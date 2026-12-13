@@ -223,10 +223,45 @@ class PersistenceTest(GameBrowserCase):
         self.reset("preferences")
         expect(self.page.locator("#history-count")).to_have_text("1 of 1 retained matches")
         expect(self.page.locator("body")).to_have_class("theme-glass")
+        self.view("play")
+        self.page.locator("#theme-select").select_option("theme-minimal")
+        self.view("history")
         self.reset("all")
-        self.assertIsNone(self.saved())
+        self.assertEqual(self.saved()["recentMatches"], [])
+        self.assertEqual(self.saved()["preferences"], {
+            "theme": "theme-glass", "mode": "local-two-player", "difficulty": 1, "speedMode": False
+        })
         self.assertEqual(self.page.evaluate("localStorage.getItem('another-app')"), "preserve")
+        expect(self.page.locator("body")).to_have_class("theme-glass")
         expect(self.page.locator("#history-count")).to_have_text("0 of 0 retained matches")
+
+    def test_clear_all_rejects_a_round_in_a_tab_that_missed_storage_events(self):
+        self.play(0, 3, 1, 4, 2)
+        other = self.page.context.new_page()
+        self.addCleanup(other.close)
+        other.on("pageerror", lambda error: self.errors.append(error))
+        other.add_init_script(f"""
+            // Let the stale tab catch up only when it attempts to save a completed round.
+            window.addEventListener('storage', event => {{
+                if (event.key === {json.dumps(KEY)}) event.stopImmediatePropagation();
+            }});
+        """)
+        other.goto(self.url)
+        for move in (0, 3, 1, 4):
+            other.locator(f'[id="{move}"]').click()
+
+        self.view("history")
+        self.reset("all")
+        self.page.reload()
+        self.play(0, 3, 1, 4, 8, 5)
+        expect(other.locator('[id="0"]')).to_have_text("X")
+        other.locator('[id="2"]').click()
+
+        expect(other.locator("#score-X")).to_have_text("0")
+        expect(other.locator("#score-O")).to_have_text("1")
+        expect(other.locator("#announce")).to_have_text("Player X's turn")
+        self.assertEqual(other.locator(".card").all_text_contents(), [""] * 9)
+        self.assertEqual([match["winner"] for match in self.saved()["recentMatches"]], ["O"])
 
     def test_corrupt_storage_recovers_and_can_be_replaced_on_completion(self):
         self.page.evaluate("(key) => localStorage.setItem(key, '{invalid')", KEY)
@@ -277,6 +312,50 @@ class PersistenceTest(GameBrowserCase):
         expect(other.locator('[id="4"]')).to_be_empty()
         self.page.reload()
         expect(self.page.locator("body")).to_have_class("theme-arcade")
+
+    def test_two_tabs_sync_scores_without_disturbing_a_live_hint_or_timer(self):
+        other = self.page.context.new_page()
+        self.addCleanup(other.close)
+        other.on("pageerror", lambda error: self.errors.append(error))
+        other.goto(self.url)
+        self.click("#btn-1p")
+        self.page.evaluate("() => { Math.random = () => 0; }")
+        self.page.locator("#difficulty").select_option("0.25")
+        self.click("#speed-checkbox")
+        self.play(0)
+        self.page.clock.run_for(2_500)
+        hint_button = self.page.locator("#hint-btn")
+        hint_button.press("Enter")
+        before = self.visible_round()
+        hint = self.page.locator(".hint-card")
+        hint_note = self.page.locator("#hint-note")
+        hint_announcement = self.page.locator("#hint-announcement")
+        suggestion = "Suggested move: row 1, column 2."
+        expect(hint_note).to_have_text(suggestion)
+        self.assertEqual(before["timeLeft"], 3)
+
+        for move in (0, 3, 1, 4, 2):
+            other.locator(f'[id="{move}"]').click()
+        expect(self.page.locator("#score-X")).to_have_text("1")
+        self.assertEqual(self.visible_round(), {**before, "scores": ["1", "0", "0"]})
+        expect(self.page.locator("#btn-1p")).to_have_attribute("aria-pressed", "true")
+        expect(self.page.locator("#difficulty")).to_have_value("0.25")
+        expect(hint).to_have_attribute("id", "1")
+        expect(hint).to_have_accessible_description("Suggested move")
+        expect(hint_note).to_have_text(suggestion)
+        expect(hint_note).to_have_class("has-hint")
+        expect(hint_announcement).to_have_text(suggestion)
+        expect(hint_button).to_be_focused()
+
+        self.page.clock.run_for(2_999)
+        expect(hint).to_have_count(1)
+        self.page.clock.run_for(1)
+        expect(self.page.locator("#announce")).to_have_text("Time's up! Computer wins!")
+        expect(hint).to_have_count(0)
+        expect(self.page.locator(".card[aria-description]")).to_have_count(0)
+        expect(hint_note).not_to_have_class("has-hint")
+        expect(hint_note).to_have_text("Start a new round to use a hint.")
+        expect(hint_announcement).to_be_empty()
 
     def test_full_history_rolls_over_and_dashboard_keeps_lifetime_totals(self):
         self.seed(500)

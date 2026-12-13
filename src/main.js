@@ -34,13 +34,14 @@ function renderSavedData() {
     history.render();
 }
 
-function syncProgress(restart = false) {
+function syncProgress({changedProgress = false, restorePreferences = false} = {}) {
     const previous = progress;
     progress = storage.getProgress();
     game.setScores(progress.scores);
-    if (restart || progress.id !== previous.id) controller.restart(false);
+    if (restorePreferences) restoreSettings();
+    else if (changedProgress || progress.id !== previous.id) controller.restart(false);
     else if (Object.keys(progress.scores).some(key => previous.scores[key] !== progress.scores[key])) {
-        controller.refreshScoreboard();
+        renderer.renderScoreboard(game.getState());
     }
     renderSavedData();
 }
@@ -60,8 +61,7 @@ const controller = createGameController({
 });
 
 function savePreference(patch) {
-    const {changedProgress} = storage.updatePreferences(patch);
-    syncProgress(changedProgress);
+    syncProgress(storage.updatePreferences(patch));
 }
 
 const theme = bindThemeManager(document, value => {
@@ -97,8 +97,7 @@ renderSavedData();
 
 window.addEventListener('storage', event => {
     if (event.key !== STORAGE_KEY && event.key !== null) return;
-    const {changedProgress} = storage.sync();
-    syncProgress(changedProgress);
+    syncProgress(storage.sync());
 });
 
 const viewButtons = [...document.querySelectorAll('[data-view]')];
@@ -120,8 +119,7 @@ document.querySelector('.guide-link').addEventListener('click', () => showView('
 
 for (const format of ['json', 'csv']) {
     get(`export-${format}`).addEventListener('click', () => {
-        const {changedProgress} = storage.sync();
-        syncProgress(changedProgress);
+        syncProgress(storage.sync());
         downloadData(document, format, storage.getSnapshot());
     });
 }
@@ -148,8 +146,7 @@ resetDialog.addEventListener('close', () => {
     if (resetDialog.returnValue === 'confirm') {
         const scope = resetTrigger.dataset.reset;
         const saved = storage.reset(scope);
-        if (scope !== 'progress') restoreSettings();
-        syncProgress(scope === 'progress');
+        syncProgress({changedProgress: scope === 'progress', restorePreferences: scope !== 'progress'});
         get('reset-feedback').textContent = saved ? {
             progress: 'Progress reset.', preferences: 'Default preferences restored.', all: 'All saved Tic-Tac-Toe data cleared.'
         }[scope] : 'Reset applied for this session only. Saved data could not be changed.';

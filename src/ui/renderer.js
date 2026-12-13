@@ -129,16 +129,6 @@ export function createRenderer(document) {
             card.setAttribute('aria-disabled', String(!empty || Boolean(result) || thinking));
         });
 
-        for (const [key, score] of Object.entries(scores)) {
-            const value = String(state.scores[key]);
-            if (score.textContent !== value) {
-                setText(score, value);
-                if (!document.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                    score.classList.add('score-updated');
-                }
-            }
-        }
-
         for (const [player, scoreCard] of Object.entries(scoreCards)) {
             scoreCard.classList.toggle('is-current', !result && currentPlayer === player);
         }
@@ -149,7 +139,7 @@ export function createRenderer(document) {
         statusSymbol.className = `symbol symbol-${mark?.toLowerCase() ?? 'draw'}`;
         if (tone === 'timeout') statusSymbol.className = 'symbol symbol-result';
         setText(announcement, text);
-        setText(scoreAnnouncement, result ? describeScore(state.scores) : '');
+        renderScoreboard(state);
 
         hintButton.setAttribute('aria-disabled', String(Boolean(result) || thinking));
         setText(hintNote, result ? 'Start a new round to use a hint.' : thinking
@@ -158,6 +148,19 @@ export function createRenderer(document) {
 
         timerDisplay.dataset.phase = result?.reason ?? (thinking ? 'paused' : 'running');
         updateTimerPresentation();
+    }
+
+    function renderScoreboard({scores: totals, result}) {
+        for (const [key, score] of Object.entries(scores)) {
+            const value = String(totals[key]);
+            if (score.textContent !== value) {
+                setText(score, value);
+                if (!document.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    score.classList.add('score-updated');
+                }
+            }
+        }
+        setText(scoreAnnouncement, result ? describeScore(totals) : '');
     }
 
     function describeScore({X, O, ties}) {
@@ -232,5 +235,5 @@ export function createRenderer(document) {
         return Number.parseFloat(difficulty.value);
     }
 
-    return {bindControls, render, renderMode, renderSpeedMode, renderCountdown, renderTimerReady, renderDifficulty, clearHints, showHint, readDifficulty};
+    return {bindControls, render, renderScoreboard, renderMode, renderSpeedMode, renderCountdown, renderTimerReady, renderDifficulty, clearHints, showHint, readDifficulty};
 }

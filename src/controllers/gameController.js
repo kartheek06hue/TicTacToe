@@ -142,11 +142,6 @@ export function createGameController({game, renderer, timer, audio, dialogue, cl
         restart();
     }
 
-    function refreshScoreboard() {
-        renderer.render(game.getState(), singlePlayer);
-        if (speedMode && round.startedAt === undefined) renderer.renderTimerReady?.();
-    }
-
     function requestHint() {
         const state = game.getState();
         if (state.result || isComputerTurn(state)) return;
@@ -158,5 +153,5 @@ export function createGameController({game, renderer, timer, audio, dialogue, cl
         }
     }
 
-    return {playHuman, restart, restoreSettings, setSinglePlayer, setSpeedMode, requestHint, refreshScoreboard};
+    return {playHuman, restart, restoreSettings, setSinglePlayer, setSpeedMode, requestHint};
 }
