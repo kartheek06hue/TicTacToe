@@ -31,11 +31,11 @@ The current project scope is complete. Online multiplayer is deferred without a 
 
 ## GitHub metadata
 
-The repository description is **TicTacToe**, and the homepage is the live Pages site. [Live homepage](https://kartheek06hue.github.io/TicTacToe/)
+The repository homepage is the live Pages site. [Live homepage](https://kartheek06hue.github.io/TicTacToe/)
 
 All 14 topics are applied. They are `tic-tac-toe`, `javascript`, `html-css-javascript`, `minimax`, `alpha-beta-pruning`, `game-ai`, `web-game`, `responsive-design`, `accessibility`, `localstorage`, `playwright`, `github-actions`, `continuous-integration` and `github-pages`.
 
-The owner can consider this expanded description for a future metadata update. “A Tic-Tac-Toe browser game with zero runtime package dependencies, optimal Expert Minimax in legal play, responsive themes, persistent analytics and cross-browser CI.” The Glassmorphism capture is an option for a social preview. [Glassmorphism capture](_screenshots/glass.webp)
+Recommended repository description: “A Tic-Tac-Toe browser game with zero runtime package dependencies, optimal Expert Minimax in legal play, responsive themes, persistent analytics and cross-browser CI.” The Glassmorphism capture is an option for a social preview. [Glassmorphism capture](_screenshots/glass.webp)
 
 ## Application licensing
 
