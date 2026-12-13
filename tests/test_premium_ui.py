@@ -197,6 +197,52 @@ class PremiumUITest(GameBrowserCase):
         expect(self.page.locator(".winning-card")).to_have_count(0)
         expect(self.page.locator("#score-O")).to_have_text("1")
 
+    def test_timeout_clears_hint_presentation_and_allows_new_hints(self):
+        hint_button = self.page.locator("#hint-btn")
+        hint_note = self.page.locator("#hint-note")
+        hint_announcement = self.page.locator("#hint-announcement")
+        for mode, winning_label in (("2p", "Player O"), ("1p", "Computer")):
+            with self.subTest(mode=mode):
+                self.page.reload()
+                self.click(f"#btn-{mode}")
+                self.click("#speed-checkbox")
+                self.play(4)
+                if mode == "1p":
+                    self.page.clock.run_for(500)
+                else:
+                    self.play(0)
+                board = self.marks()
+                self.assertCountEqual(board, ["X", "O"] + [""] * 7)
+
+                self.click("#hint-btn")
+                hinted_cell = self.page.locator(".hint-card")
+                expect(hinted_cell).to_have_accessible_description("Suggested move")
+                expect(hint_note).to_have_class("has-hint")
+                expect(hint_announcement).to_contain_text("Suggested move")
+                self.page.clock.run_for(4_999)
+                expect(hinted_cell).to_have_count(1)
+                self.page.clock.run_for(1)
+
+                expect(self.page.locator("#announce")).to_have_text(f"Time's up! {winning_label} wins!")
+                expect(self.page.locator("#score-O")).to_have_text("1")
+                self.assertEqual(self.marks(), board)
+                expect(self.page.locator(".winning-card")).to_have_count(0)
+                self.assertEqual(self.hint_positions(), [])
+                expect(self.page.locator(".card[aria-description]")).to_have_count(0)
+                expect(self.page.locator("#hint-note.has-hint")).to_have_count(0)
+                expect(hint_announcement).to_be_empty()
+                expect(hint_button).to_be_disabled()
+                expect(hint_note).to_have_text("Start a new round to use a hint.")
+
+                self.click("#restart")
+                self.assertEqual(self.marks(), [""] * 9)
+                expect(self.page.locator("#score-O")).to_have_text("1")
+                expect(self.page.locator("#time-left")).to_have_text("5")
+                expect(hint_button).to_be_enabled()
+                self.click("#hint-btn")
+                expect(hinted_cell).to_have_accessible_description("Suggested move")
+                expect(hint_announcement).to_contain_text("Suggested move")
+
     def test_theme_switch_preserves_marks_score_and_timer(self):
         self.play(0, 3, 1, 4, 2)
         self.click("#speed-checkbox")
