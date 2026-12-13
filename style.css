@@ -367,6 +367,11 @@ h2 {
         transform var(--fast) var(--ease);
 }
 
+/* Apply selected mode text and background colors in the same frame. */
+.mode-btn {
+    transition-property: transform;
+}
+
 .mode-btn.active,
 .button.primary {
     color: var(--accent-ink);

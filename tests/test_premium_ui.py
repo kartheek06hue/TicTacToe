@@ -106,7 +106,18 @@ class PremiumUITest(GameBrowserCase):
         self.assertEqual(self.page.locator(".card[tabindex='0']").count(), 1)
 
     def test_computer_thinking_and_control_availability(self):
-        self.click("#btn-1p")
+        before, after = self.page.evaluate("""() => {
+            const buttons = [...document.querySelectorAll('.mode-btn')];
+            const colors = () => buttons.map(button => {
+                const style = getComputedStyle(button);
+                return [style.color, style.backgroundColor];
+            });
+            const before = colors();
+            buttons[0].click();
+            return [before, colors()];
+        }""")
+        self.assertNotEqual(before[0], before[1])
+        self.assertEqual(after, before[::-1], "Mode text and background must update together")
         expect(self.page.locator("#announce")).to_have_text("Your turn")
         expect(self.page.locator("#label-X")).to_have_text("You (X)")
         expect(self.page.locator("#label-O")).to_have_text("Computer (O)")
