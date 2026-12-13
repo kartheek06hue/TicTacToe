@@ -10,6 +10,19 @@ The Phase 6 [hosted main CI run](https://github.com/kartheek06hue/TicTacToe/acti
 
 The Cloud axe run returned 285 incomplete contrast node results and 76 incomplete label-content results across scans, counting repeated elements independently. These are manual review entries. Gradient or composited backgrounds prevented automatic contrast resolution in some views. Board-label checks can also be incomplete for symbols. The browser suite confirms row, column and mark names in representative states. That resolves what the browser exposes in those cases and leaves spoken output and voice recognition to dedicated testing.
 
+## Cloud spot checks
+
+In Chromium at 1440×900, computed foreground colors and the brightest sampled composited background under each text region gave these ratios in Glassmorphism. The background was sampled with text fill temporarily hidden in a disposable test context.
+
+| Text                            | Calculated contrast |
+| ------------------------------- | ------------------: |
+| Game settings heading           |             15.40:1 |
+| Speed-mode description          |              9.13:1 |
+| Hint note                       |              9.23:1 |
+| Match-history mode filter label |              9.13:1 |
+
+All four themes passed checks for horizontal overflow in Play, Statistics, Match history and the reset dialog at a 720×450 CSS viewport, equivalent to halving a 1440×900 layout area, and at 390×844 with 20 px root text. These are viewport and text-size simulations. Chromium forced-colors emulation exposed a visible keyboard focus outline and the occupied cell name “Row 1, column 1, X”.
+
 ## Manual verification checklist
 
 - Use the keyboard to play a round, pick a hint, change modes, open a final board and cancel a reset. Verify that focus remains visible and returns to the triggering control after the dialog closes.

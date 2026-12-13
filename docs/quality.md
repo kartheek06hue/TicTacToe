@@ -73,13 +73,13 @@ At Phase 5 commit `f8a9da2`, the untouched baseline passed 79 Node and 52 system
 
 The default source budget counts `index.html`, `style.css`, and every `src/**/*.js` byte, with a 145,000-byte limit. The separate local WOFF2 budget is 24,000 bytes. Source bytes and UTF-8 storage bytes are different from HTTP transfer size or browser quota accounting. The nested-path browser smoke check validates the actual local request set, enforces a 22-URL startup maximum, loads both display fonts, and checks failed resources and runtime errors. The fixed retention cap is 500 detailed rounds. The representative serialized fixture budget is 180,000 bytes. Review intentional budget changes in the pull request.
 
-The browser benchmark takes one warmup and seven fresh-context measurements for empty storage, 10 matches, 100 matches, and 500 retained matches with archived outcomes. It reports median and range. Shared-runner timings are advisory. AI search call, terminal and pruning counts are deterministic gates. The archived baseline benchmark measurements remain in the README.
+The browser benchmark takes one warmup and seven fresh-context measurements for empty storage, 10 matches, 100 matches, and 500 retained matches with archived outcomes. It reports median and range. Shared-runner timings are advisory. AI search call, terminal and pruning counts are deterministic gates. The [AI benchmark guide](ai-engine.md#search-benchmark) preserves historical search measurements and the deterministic method.
 
 ## Browser and accessibility scope
 
 The Linux Playwright matrix runs Chromium, Firefox and WebKit. This covers those pinned builds on GitHub-hosted Linux. Actual Safari on macOS/iOS, specific Chrome/Edge release channels, real mobile hardware, and OS assistive technology require additional platform testing. Firefox keeps touch emulation and representative viewports. Playwright's mobile viewport flag is available in Chromium and WebKit.
 
-The PR axe audit covers all four themes and both 390×844 and 1440×900 in the Play, Statistics, and History views, with reset dialogs and storage warning states. It selects applicable WCAG 2.2 A/AA rule tags and heading, landmark and region checks. The scope includes turn, thinking, hint, victory, draw, timeout, and empty and populated analytics. Review axe's `incomplete` findings, especially estimated contrast over translucent or composited backgrounds. Use browser inspection and a contrast calculator with the composited foreground/background colors when those values can be determined. Automated checks leave spoken announcements, complete usability, and WCAG conformance to manual assessment.
+The PR axe audit covers all four themes at 390×844 and 1440×900 in the Play, Statistics, and History views, with reset dialogs and storage warning states. It selects applicable WCAG 2.2 A/AA rule tags and heading, landmark and region checks. The scope includes turn, thinking, hint, victory, draw, timeout, and empty and populated analytics. Review axe's `incomplete` findings, especially estimated contrast over translucent or composited backgrounds. Use browser inspection and a contrast calculator with the composited foreground/background colors when those values can be determined. Automated checks leave spoken announcements, complete usability, and WCAG conformance to manual assessment.
 
 ### Manual keyboard and screen-reader checklist
 
@@ -98,14 +98,62 @@ Mutations rebase on the latest readable snapshot, and a persisted progress gener
 
 `CI` runs for pull requests to main, pushes to main and manual dispatch. Its `Quality gate` only succeeds after lint and format, unit, coverage, the three-engine browser and axe matrices, and static and AI budget jobs succeed. Superseded PR runs cancel. `Extended quality` runs weekly and on demand with the full analytics viewport and extended axe state combinations, with advisory Chromium performance measurements. These workflows run on GitHub-hosted Linux with read-only repository permissions and pinned official Actions. Generated reports expire after seven days.
 
-GitHub Pages publishes from the root of `main`. The PR workflow verifies nested-path serving and browser behavior before merge. Branch-based publishing follows updates to main independently of the post-push CI run. The project has no build or setup step for production. The Pages smoke workflow runs manually from published main and checks a fresh browser context, legal moves, restart, mode and views, fonts and resource errors. It retries during propagation and compares hashes of the delivered HTML, CSS, modules and fonts with the selected main revision. Two commits with identical production bytes can produce the same smoke result. `npm run test:smoke -- --revision "$(git rev-parse HEAD)"` performs the equivalent check from a Cloud checkout with access to the public Pages URL. A future custom Pages artifact could include only the static entry, style, modules, fonts and license notices. The current branch deployment can also serve visible files tracked at the root.
+GitHub Pages publishes from the root of protected `main`. It follows main updates independently of post-merge CI. The [production operations guide](production-operations.md) records the active ruleset, asset manifest and manual revision-aware Pages smoke procedure. The [release process](release-process.md) covers owner approval and publication.
 
-After the first successful hosted CI run, open GitHub **Settings → Rules → Rulesets** or **Settings → Branches** and configure a rule targeting `main`:
+## Verification evidence
 
-- Require pull requests with zero required approvals for the single-maintainer workflow.
-- Require the observed **Quality gate** check from GitHub Actions, and require the branch to be up to date before merging.
-- Require all review conversations to be resolved.
-- Block force pushes and deletion of main.
-- Keep squash merging available and leave auto-merge disabled.
+The Phase 6 baseline is `68a445850679f239bf2a354f215efe7c5a8956c6`. Its [hosted CI](https://github.com/kartheek06hue/TicTacToe/actions/runs/49073363060) completed all 11 jobs successfully. The [Pages deployment](https://github.com/kartheek06hue/TicTacToe/actions/runs/49073362313) and [revision-aware smoke test](https://github.com/kartheek06hue/TicTacToe/actions/runs/49073517968) completed for that same commit.
 
-This recommendation needs separately authorized repository administration. The PR contains workflow files only. Deployment migration is outside the current branch-based Pages setup.
+| Measurement                        |             Phase 7 Cloud result | Scope or limit                                                |
+| ---------------------------------- | -------------------------------: | ------------------------------------------------------------- |
+| Node tests                         |                        86 passed | Node 24.22.3                                                  |
+| Chromium browser regression        |                        55 passed | Chromium 156.0.8078.79                                        |
+| Chromium axe scenarios             | 3 passed, 64 scans, 0 violations | Automated scope, with [incomplete findings](accessibility.md) |
+| Core lines and statements          |                           99.37% | 95% floor for each metric                                     |
+| Core branches                      |                           97.14% | 90% floor                                                     |
+| Core functions                     |                           96.20% | 95% floor                                                     |
+| Raw production source              |                    132,922 bytes | 145,000-byte limit                                            |
+| Local WOFF2 binaries               |                     19,040 bytes | 24,000-byte limit                                             |
+| Default startup resource URLs      |                               20 | 22-URL limit                                                  |
+| Representative 500 retained rounds |              145,575 UTF-8 bytes | 180,000-byte limit                                            |
+| Documentation screenshots          |                    987,998 bytes | Repository documentation size, outside game startup requests  |
+
+The suite defines 144 distinct scenarios. Across all engines, the hosted CI job layout runs 86 Node scenarios plus 55 browser and three axe scenarios in each engine, for 260 scenario executions. The separate coverage job re-runs the same 86 Node scenarios, for 346 executions in total. Axe repeats state and viewport combinations within a scenario. The standard matrix performs 192 scans across the three engines.
+
+The local Chromium performance measurement used seven fresh contexts per dataset after one warmup, over the nested path. The empty baseline took a median of 326 ms through DOMContentLoaded and 536 ms to first contentful paint in this Cloud run. Treat shared-host timings as advisory. The storage fixture includes archived counters in the 500-retained case and preserves the 500-record cap. Measured repository bytes exclude HTTP compression and transfer overhead.
+
+## Historical performance and test continuity
+
+### Phase 4 test mapping
+
+All 38 existing unit and lifecycle scenarios and all 16 original Chromium scenarios remain in the suite. The browser assertions below follow the updated interface.
+
+| Original coverage                         | Phase 4 assertion                                                                                                                                                                                      |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Results in `#announce` and score elements | Assert the visible result, using human and computer labels in single player. The added suite checks the score announcement, outcome styling, and winning-cell names.                                   |
+| `popIn` and `hintPulse` on the card       | Assert the same named animations on the mark or hint pseudo-element. Added checks cover retained move animation identity on theme changes and reduced motion.                                          |
+| Existing theme font families              | Check the heading's computed family. Added checks verify local font loads and successful play with the font requests blocked.                                                                          |
+| Desktop and mobile control positions      | Scroll to each control and verify it fits in the viewport. The added suite checks square boards, equal cells, unclipped text, target sizes and horizontal overflow across eight sizes and four themes. |
+| Blank announcement in an active round     | Check the current turn text. The added suite checks game status, thinking, timer progress and urgency, keyboard play and focus, legal-move prevention, hint announcements, and touch controls.         |
+
+| Coverage on `main`                                                                                                                                     | Phase 3 coverage                                                                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 15 AI tests covering tactics, terminal positions, board protection, the exhaustive oracle, and Expert                                                  | All 15 retained, with exact tie-breaking and production Expert selection. Added random empty-cell sampling and terminal selection tests.                                                                      |
+| 14 browser scenarios covering cancellation, stale rounds, timeout, multiple wins, all difficulties, hints, draws, scoring, themes, audio, and dialogue | All 14 retained. Observable marks, scores, announcements, timer handles, and oscillator contexts replace classic script globals. Two new scenarios cover nested-path layout and timer and listener lifecycle. |
+| No standalone engine or controller tests                                                                                                               | 18 engine tests and three controller and timer lifecycle tests.                                                                                                                                               |
+
+### Phase 5 performance and browser coverage
+
+Cloud benchmarks used Chromium 156 at 1440×900 on the nested HTTP path. These are medians from seven fresh browser contexts per dataset. Initialization is navigation through DOMContentLoaded. The move and Statistics times include synchronous event handling and any synchronous layout it triggers. Snapshot writes include JSON serialization and the LocalStorage call.
+
+| Dataset             | Initialization | Ordinary move | Completing move | Snapshot write | Statistics view | Statistics calculation | UTF-8 snapshot after completion |
+| ------------------- | -------------: | ------------: | --------------: | -------------: | --------------: | ---------------------: | ------------------------------: |
+| Phase 4, empty      |       401.0 ms |       1.68 ms |          1.2 ms |              — |               — |                      — |                               — |
+| Phase 5, empty      |       332.6 ms |       0.56 ms |          8.5 ms |         0.3 ms |         42.8 ms |               0.046 ms |                         1,086 B |
+| Phase 5, 10 rounds  |       267.2 ms |       0.87 ms |          3.8 ms |         0.2 ms |         28.3 ms |               0.064 ms |                         3,971 B |
+| Phase 5, 100 rounds |       253.7 ms |       0.50 ms |          3.0 ms |         0.5 ms |         32.2 ms |               0.044 ms |                        29,986 B |
+| Phase 5, 500 rounds |       255.7 ms |       0.58 ms |          6.4 ms |         1.9 ms |         48.2 ms |               0.028 ms |                       146,109 B |
+
+Raw HTML, CSS and production JavaScript grew from 9,137, 20,709 and 24,479 bytes to 15,554, 30,966 and 74,397 bytes. The default theme requests 20 local resources including HTML and CSS, up from 13. The 500-record case also advances the archived aggregate on completion. The measured footprint is a UTF-8 serialization size and browser quota accounting can differ. Timings vary with browser and Cloud load.
+
+Chromium passed 52 scenarios and Node passed 79, including the cross-tab clear-all and live-hint regressions. The Phase 5 visual verification exercised eight requested viewports across four themes, real 200% Chromium zoom, keyboard and dialog interaction, touch, a browser restart, and the nested deployment path. Axe-core reported zero violations across 12 dashboard, history and dialog scans. Glassmorphism contrast required a manual calculation for translucent surfaces. The verification used Chromium. Screen-reader and other browser engine checks remain pending.
