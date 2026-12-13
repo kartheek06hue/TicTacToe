@@ -2,8 +2,18 @@ import {COMPUTER_MOVE_DELAY_MS, MODES, TURN_SECONDS} from '../config.js';
 import {chooseComputerMove, minimax} from '../core/aiEngine.js';
 import {createId, createMatch} from '../core/matchHistory.js';
 
-export function createGameController({game, renderer, timer, audio, dialogue, clock = globalThis,
-    now = Date.now, monotonic = () => performance.now(), newId = createId, onCompleted = () => true}) {
+export function createGameController({
+    game,
+    renderer,
+    timer,
+    audio,
+    dialogue,
+    clock = globalThis,
+    now = Date.now,
+    monotonic = () => performance.now(),
+    newId = createId,
+    onCompleted = () => true
+}) {
     let singlePlayer = false;
     let speedMode = false;
     let pendingComputerMove;
@@ -29,12 +39,16 @@ export function createGameController({game, renderer, timer, audio, dialogue, cl
             return;
         }
 
-        timer.start(TURN_SECONDS, seconds => {
-            renderer.renderCountdown(seconds);
-            audio.play('tick');
-        }, () => {
-            if (game.expireTurn()) finishRound(game.getState());
-        });
+        timer.start(
+            TURN_SECONDS,
+            (seconds) => {
+                renderer.renderCountdown(seconds);
+                audio.play('tick');
+            },
+            () => {
+                if (game.expireTurn()) finishRound(game.getState());
+            }
+        );
     }
 
     function finishRound(state) {
@@ -42,7 +56,10 @@ export function createGameController({game, renderer, timer, audio, dialogue, cl
         cancelComputerMove();
         renderer.clearHints();
         const match = createMatch(state, {
-            id: newId(), now, speedMode, computerLevels: round.computerLevels,
+            id: newId(),
+            now,
+            speedMode,
+            computerLevels: round.computerLevels,
             mode: singlePlayer ? MODES.single : MODES.local,
             durationMs: Math.round(monotonic() - round.startedAt)
         });

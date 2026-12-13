@@ -45,7 +45,7 @@ export function createAudioManager(AudioContext) {
             } else if (type === 'tick') {
                 tone('triangle', 800, now, 0.05, 0.05);
             } else if (type === 'win') {
-                [523.25, 659.25, 783.99, 1046.50].forEach((frequency, index) => {
+                [523.25, 659.25, 783.99, 1046.5].forEach((frequency, index) => {
                     tone('sine', frequency, now + index * 0.08, 0.2, 0.1);
                 });
             } else if (type === 'lose') {

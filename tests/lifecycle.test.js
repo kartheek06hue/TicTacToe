@@ -8,7 +8,8 @@ function createClock() {
     const timeouts = new Map();
     const intervals = new Map();
     return {
-        timeouts, intervals,
+        timeouts,
+        intervals,
         setTimeout(callback, delay) {
             const handle = Symbol();
             timeouts.set(handle, {callback, delay});
@@ -48,7 +49,7 @@ function createController() {
             renderMode: noop,
             renderSpeedMode: noop,
             readDifficulty: () => 1,
-            renderCountdown: seconds => countdown.push(seconds)
+            renderCountdown: (seconds) => countdown.push(seconds)
         },
         audio: {activate: noop, play: noop},
         dialogue: {setVisible: noop, speak: noop}
@@ -61,7 +62,7 @@ test('a replaced interval cannot tick or expire the new countdown', () => {
     const timer = createTimerManager(clock);
     const ticks = [];
     let expirations = 0;
-    const onTick = seconds => ticks.push(seconds);
+    const onTick = (seconds) => ticks.push(seconds);
     const onExpire = () => expirations++;
     timer.start(5, onTick, onExpire);
     const [old] = clock.intervals.values();

@@ -8,12 +8,19 @@ export const HISTORY_LIMIT = 500;
 const INITIAL_PROGRESS = 'initial';
 
 const preferenceValues = {
-    theme: THEMES, mode: Object.values(MODES), difficulty: AI_LEVELS, speedMode: [false, true]
+    theme: THEMES,
+    mode: Object.values(MODES),
+    difficulty: AI_LEVELS,
+    speedMode: [false, true]
 };
 
 export function validatePreferences(data) {
-    return Object.fromEntries(Object.entries(preferenceValues).map(([key, allowed]) =>
-        [key, allowed.includes(data?.[key]) ? data[key] : DEFAULT_PREFERENCES[key]]));
+    return Object.fromEntries(
+        Object.entries(preferenceValues).map(([key, allowed]) => [
+            key,
+            allowed.includes(data?.[key]) ? data[key] : DEFAULT_PREFERENCES[key]
+        ])
+    );
 }
 
 function emptySnapshot() {
@@ -42,9 +49,14 @@ function readHistory(entries) {
 function retain(snapshot) {
     const excess = snapshot.recentMatches.length - HISTORY_LIMIT;
     if (excess <= 0) return snapshot;
-    return {...snapshot,
-        archivedStatistics: extendAggregate(snapshot.archivedStatistics, snapshot.recentMatches.slice(0, excess)),
-        recentMatches: snapshot.recentMatches.slice(excess)};
+    return {
+        ...snapshot,
+        archivedStatistics: extendAggregate(
+            snapshot.archivedStatistics,
+            snapshot.recentMatches.slice(0, excess)
+        ),
+        recentMatches: snapshot.recentMatches.slice(excess)
+    };
 }
 
 export function decodeSnapshot(raw) {
@@ -61,8 +73,14 @@ export function decodeSnapshot(raw) {
     }
     // Version 0 is a documented transitional format with oldest-first match details and no archive.
     if (data?.schemaVersion === 0) {
-        return {snapshot: retain({...defaults, preferences: validatePreferences(data.preferences),
-            recentMatches: readHistory(data.matches)}), status: 'recovered'};
+        return {
+            snapshot: retain({
+                ...defaults,
+                preferences: validatePreferences(data.preferences),
+                recentMatches: readHistory(data.matches)
+            }),
+            status: 'recovered'
+        };
     }
     if (data?.schemaVersion !== SCHEMA_VERSION) return {snapshot: defaults, status: 'recovered'};
 
@@ -71,13 +89,26 @@ export function decodeSnapshot(raw) {
     const recentMatches = readHistory(data.recentMatches);
     const progressId = data.persistenceMetadata?.progressId;
     const validProgress = typeof progressId === 'string' && /^[a-zA-Z0-9_-]{1,80}$/.test(progressId);
-    const validPreferences = Object.entries(preferences).every(([key, value]) => data.preferences?.[key] === value);
-    const recovered = !archivedStatistics || !validProgress || !validPreferences ||
-        !Array.isArray(data.recentMatches) || recentMatches.length !== data.recentMatches.length || recentMatches.length > HISTORY_LIMIT;
-    return {snapshot: retain({schemaVersion: SCHEMA_VERSION, preferences,
-        archivedStatistics: archivedStatistics ?? defaults.archivedStatistics, recentMatches,
-        persistenceMetadata: {progressId: validProgress ? progressId : INITIAL_PROGRESS}}),
-    status: recovered ? 'recovered' : 'ready'};
+    const validPreferences = Object.entries(preferences).every(
+        ([key, value]) => data.preferences?.[key] === value
+    );
+    const recovered =
+        !archivedStatistics ||
+        !validProgress ||
+        !validPreferences ||
+        !Array.isArray(data.recentMatches) ||
+        recentMatches.length !== data.recentMatches.length ||
+        recentMatches.length > HISTORY_LIMIT;
+    return {
+        snapshot: retain({
+            schemaVersion: SCHEMA_VERSION,
+            preferences,
+            archivedStatistics: archivedStatistics ?? defaults.archivedStatistics,
+            recentMatches,
+            persistenceMetadata: {progressId: validProgress ? progressId : INITIAL_PROGRESS}
+        }),
+        status: recovered ? 'recovered' : 'ready'
+    };
 }
 
 // All mutations rebase on the newest readable snapshot. LocalStorage has no cross-tab compare-and-swap.
@@ -87,7 +118,7 @@ export function createStorageManager({getStorage = () => globalThis.localStorage
     let raw;
     let status = 'ready';
     let lastLocalMatch;
-    const roundCount = scores => scores.X + scores.O + scores.ties;
+    const roundCount = (scores) => scores.X + scores.O + scores.ties;
     let conflict = false;
     let sessionOnly = false;
 
@@ -109,9 +140,12 @@ export function createStorageManager({getStorage = () => globalThis.localStorage
                     if (removed || snapshot.persistenceMetadata.progressId !== previousProgress) {
                         lastLocalMatch = undefined;
                         conflict = false;
-                    } else if (status === 'ready' && lastLocalMatch &&
+                    } else if (
+                        status === 'ready' &&
+                        lastLocalMatch &&
                         roundCount(getScores(lifetime)) - lastLocalMatch.count < HISTORY_LIMIT &&
-                        !snapshot.recentMatches.some(match => match.id === lastLocalMatch.id)) {
+                        !snapshot.recentMatches.some((match) => match.id === lastLocalMatch.id)
+                    ) {
                         conflict = true;
                     }
                 }
@@ -120,13 +154,16 @@ export function createStorageManager({getStorage = () => globalThis.localStorage
                 sessionOnly = true;
             }
         }
-        return {removed, changedProgress: removed || snapshot.persistenceMetadata.progressId !== previousProgress};
+        return {
+            removed,
+            changedProgress: removed || snapshot.persistenceMetadata.progressId !== previousProgress
+        };
     }
 
     function commit(next, nextLifetime, replaceNewer = false) {
         snapshot = next;
         lifetime = nextLifetime;
-        if (sessionOnly || status === 'newer' && !replaceNewer) return false;
+        if (sessionOnly || (status === 'newer' && !replaceNewer)) return false;
         try {
             const serialized = JSON.stringify(next);
             if (serialized !== raw) getStorage().setItem(STORAGE_KEY, serialized);
@@ -151,7 +188,9 @@ export function createStorageManager({getStorage = () => globalThis.localStorage
     function updatePreferences(patch) {
         const syncResult = sync();
         const preferences = validatePreferences({...snapshot.preferences, ...patch});
-        const changed = Object.keys(preferences).some(key => preferences[key] !== snapshot.preferences[key]);
+        const changed = Object.keys(preferences).some(
+            (key) => preferences[key] !== snapshot.preferences[key]
+        );
         const saved = changed ? commit({...snapshot, preferences}, lifetime) : status === 'ready';
         return {...syncResult, saved};
     }
@@ -159,8 +198,9 @@ export function createStorageManager({getStorage = () => globalThis.localStorage
     function recordMatch(candidate, progressId) {
         const {changedProgress} = sync();
         const match = validateMatch(candidate);
-        if (!match || changedProgress || snapshot.persistenceMetadata.progressId !== progressId) return {accepted: false};
-        if (snapshot.recentMatches.some(record => record.id === match.id)) return {accepted: false};
+        if (!match || changedProgress || snapshot.persistenceMetadata.progressId !== progressId)
+            return {accepted: false};
+        if (snapshot.recentMatches.some((record) => record.id === match.id)) return {accepted: false};
         const next = retain({...snapshot, recentMatches: [...snapshot.recentMatches, match]});
         const saved = commit(next, extendAggregate(lifetime, [match]));
         if (saved) lastLocalMatch = {id: match.id, count: roundCount(getScores(lifetime))};
@@ -185,6 +225,13 @@ export function createStorageManager({getStorage = () => globalThis.localStorage
     }
 
     sync();
-    return {sync, getSnapshot, getProgress, updatePreferences, recordMatch, reset,
-        getStatus: () => status === 'ready' && conflict ? 'conflict' : status};
+    return {
+        sync,
+        getSnapshot,
+        getProgress,
+        updatePreferences,
+        recordMatch,
+        reset,
+        getStatus: () => (status === 'ready' && conflict ? 'conflict' : status)
+    };
 }

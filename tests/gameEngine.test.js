@@ -11,7 +11,10 @@ function playSequence(game, ...moves) {
 
 test('a new game starts with an empty board, X to move, and zero scores', () => {
     assert.deepEqual(createGameEngine().getState(), {
-        board: emptyBoard, currentPlayer: 'X', scores: zeroScores, result: null
+        board: emptyBoard,
+        currentPlayer: 'X',
+        scores: zeroScores,
+        result: null
     });
 });
 
@@ -42,10 +45,12 @@ test('playing an occupied cell leaves all state intact', () => {
     assert.deepEqual(game.getState(), before);
 });
 
-for (const [a, b, c] of ['012', '345', '678', '036', '147', '258', '048', '246'].map(line => [...line].map(Number))) {
+for (const [a, b, c] of ['012', '345', '678', '036', '147', '258', '048', '246'].map((line) =>
+    [...line].map(Number)
+)) {
     test(`X wins on line ${a}${b}${c} and scores once`, () => {
         const game = createGameEngine();
-        const [firstO, secondO] = [...emptyBoard.keys()].filter(index => ![a, b, c].includes(index));
+        const [firstO, secondO] = [...emptyBoard.keys()].filter((index) => ![a, b, c].includes(index));
         playSequence(game, a, firstO, b, secondO, c);
         assert.deepEqual(game.getState().result, {reason: 'win', winner: 'X', winningCells: [a, b, c]});
         assert.deepEqual(game.getState().scores, {X: 1, O: 0, ties: 0});
@@ -86,7 +91,10 @@ test('restart resets the round and carries scores into subsequent rounds', () =>
     playSequence(game, 0, 1, 3, 4, 6);
     game.restart();
     assert.deepEqual(game.getState(), {
-        board: emptyBoard, currentPlayer: 'X', scores: {X: 1, O: 0, ties: 0}, result: null
+        board: emptyBoard,
+        currentPlayer: 'X',
+        scores: {X: 1, O: 0, ties: 0},
+        result: null
     });
     playSequence(game, 0, 1, 3, 4, 6);
     assert.deepEqual(game.getState().scores, {X: 2, O: 0, ties: 0});
@@ -103,7 +111,9 @@ test('timeout awards the point to the waiting player without highlighting or pla
     playSequence(game, 0);
     assert.equal(game.expireTurn(), true);
     assert.deepEqual(game.getState(), {
-        board: [...'XEEEEEEEE'], currentPlayer: 'O', scores: {X: 1, O: 1, ties: 0},
+        board: [...'XEEEEEEEE'],
+        currentPlayer: 'O',
+        scores: {X: 1, O: 1, ties: 0},
         result: {reason: 'timeout', winner: 'X', winningCells: []}
     });
 });
@@ -120,7 +130,10 @@ test('snapshots and engine instances have independent state', () => {
     snapshot.result.winningCells.length = 0;
     assert.deepEqual(game.getState(), before);
     assert.deepEqual(anotherGame.getState(), {
-        board: emptyBoard, currentPlayer: 'X', scores: zeroScores, result: null
+        board: emptyBoard,
+        currentPlayer: 'X',
+        scores: zeroScores,
+        result: null
     });
     game.restart();
     assert.deepEqual(before.board, [...'XXXOOEEEE']);

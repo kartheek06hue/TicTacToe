@@ -7,7 +7,8 @@ export function createGameEngine(initialScores) {
     function setScores(next) {
         for (const key of Object.keys(scores)) {
             const value = next?.[key];
-            scores[key] = Number.isSafeInteger(value) && value >= 0 && value < Number.MAX_SAFE_INTEGER ? value : 0;
+            scores[key] =
+                Number.isSafeInteger(value) && value >= 0 && value < Number.MAX_SAFE_INTEGER ? value : 0;
         }
     }
 
@@ -37,8 +38,13 @@ export function createGameEngine(initialScores) {
     }
 
     function play(index) {
-        if (result || !Number.isInteger(index) ||
-            index < 0 || index >= BOARD_SIZE || board[index] !== EMPTY_CELL) {
+        if (
+            result ||
+            !Number.isInteger(index) ||
+            index < 0 ||
+            index >= BOARD_SIZE ||
+            board[index] !== EMPTY_CELL
+        ) {
             return false;
         }
 

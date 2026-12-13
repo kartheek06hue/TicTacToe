@@ -4,12 +4,30 @@ import {minimax} from '../src/core/aiEngine.js';
 import {minimax as originalMinimax} from './fixtures/originalMinimax.js';
 
 const positions = [
-    {stage: 'Early', position: 'EEEEEEEEE', player: 'X', iterations: 3,
-        phase2Unpruned: [549946, 255168, 0], phase2Pruned: [20866, 8453, 7788]},
-    {stage: 'Mid', position: 'XOOEEEEXE', player: 'X', iterations: 2000,
-        phase2Unpruned: [234, 102, 0], phase2Pruned: [104, 39, 32]},
-    {stage: 'Late', position: 'XOXOOXXEE', player: 'O', iterations: 15000,
-        phase2Unpruned: [4, 2, 0], phase2Pruned: [4, 2, 0]}
+    {
+        stage: 'Early',
+        position: 'EEEEEEEEE',
+        player: 'X',
+        iterations: 3,
+        phase2Unpruned: [549946, 255168, 0],
+        phase2Pruned: [20866, 8453, 7788]
+    },
+    {
+        stage: 'Mid',
+        position: 'XOOEEEEXE',
+        player: 'X',
+        iterations: 2000,
+        phase2Unpruned: [234, 102, 0],
+        phase2Pruned: [104, 39, 32]
+    },
+    {
+        stage: 'Late',
+        position: 'XOXOOXXEE',
+        player: 'O',
+        iterations: 15000,
+        phase2Unpruned: [4, 2, 0],
+        phase2Pruned: [4, 2, 0]
+    }
 ];
 
 function medianTime(search, board, player, iterations) {
@@ -37,8 +55,7 @@ for (const {stage, position, player, iterations, phase2Unpruned, phase2Pruned} o
     assert.deepEqual(unpruned.counts, phase2Unpruned, `${stage} unpruned counts`);
     assert.deepEqual(pruned.counts, phase2Pruned, `${stage} pruned counts`);
     assert.deepEqual(pruned.result, unpruned.result, `${stage} optimal move and score`);
-    assert.equal(Math.sign(original.score) * (player === 'X' ? -1 : 1) || 0,
-        Math.sign(pruned.result.score));
+    assert.equal(Math.sign(original.score) * (player === 'X' ? -1 : 1) || 0, Math.sign(pruned.result.score));
 
     const variants = [
         // The original counters were measured at e72a5a2 and matched the unpruned search.

@@ -3,11 +3,18 @@ import {HISTORY_LIMIT} from './storageManager.js';
 
 export function serializeJSON(snapshot, now = Date.now) {
     const {schemaVersion, preferences, lifetimeStatistics, recentMatches} = snapshot;
-    return JSON.stringify({
-        schemaVersion, exportedAt: new Date(now()).toISOString(), preferences, lifetimeStatistics,
-        retainedMatches: newestFirst(recentMatches),
-        retention: {limit: HISTORY_LIMIT, retained: recentMatches.length, order: 'newest-first'}
-    }, null, 2);
+    return JSON.stringify(
+        {
+            schemaVersion,
+            exportedAt: new Date(now()).toISOString(),
+            preferences,
+            lifetimeStatistics,
+            retainedMatches: newestFirst(recentMatches),
+            retention: {limit: HISTORY_LIMIT, retained: recentMatches.length, order: 'newest-first'}
+        },
+        null,
+        2
+    );
 }
 
 export function escapeCSV(value) {
@@ -17,16 +24,35 @@ export function escapeCSV(value) {
 }
 
 export function serializeCSV(matches) {
-    const rows = [[
-        'Match ID', 'Completed at (UTC)', 'Game mode', 'Difficulty', 'Outcome', 'Winner',
-        'Outcome reason', 'Speed mode', 'Move count', 'Duration (ms)'
-    ]];
+    const rows = [
+        [
+            'Match ID',
+            'Completed at (UTC)',
+            'Game mode',
+            'Difficulty',
+            'Outcome',
+            'Winner',
+            'Outcome reason',
+            'Speed mode',
+            'Move count',
+            'Duration (ms)'
+        ]
+    ];
     for (const match of newestFirst(matches)) {
-        rows.push([match.id, match.completedAt, match.mode, match.difficulty,
+        rows.push([
+            match.id,
+            match.completedAt,
+            match.mode,
+            match.difficulty,
             match.humanOutcome ?? (match.winner ? `${match.winner} win` : 'draw'),
-            match.winner, match.reason, match.speedMode, match.moveCount, match.durationMs]);
+            match.winner,
+            match.reason,
+            match.speedMode,
+            match.moveCount,
+            match.durationMs
+        ]);
     }
-    return rows.map(row => row.map(escapeCSV).join(',')).join('\r\n') + '\r\n';
+    return rows.map((row) => row.map(escapeCSV).join(',')).join('\r\n') + '\r\n';
 }
 
 export function downloadData(document, format, snapshot) {

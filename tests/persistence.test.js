@@ -2,10 +2,28 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {DEFAULT_PREFERENCES, MODES} from '../src/config.js';
 import {createGameEngine} from '../src/core/gameEngine.js';
-import {classifyDifficulty, createMatch, filterMatches, newestFirst, validateMatch} from '../src/core/matchHistory.js';
-import {calculateStatistics, createAggregate, extendAggregate, recentDailyActivity, validateAggregate} from '../src/core/statisticsEngine.js';
+import {
+    classifyDifficulty,
+    createMatch,
+    filterMatches,
+    newestFirst,
+    validateMatch
+} from '../src/core/matchHistory.js';
+import {
+    calculateStatistics,
+    createAggregate,
+    extendAggregate,
+    recentDailyActivity,
+    validateAggregate
+} from '../src/core/statisticsEngine.js';
 import {escapeCSV, serializeCSV, serializeJSON} from '../src/services/exportManager.js';
-import {createStorageManager, decodeSnapshot, HISTORY_LIMIT, SCHEMA_VERSION, STORAGE_KEY} from '../src/services/storageManager.js';
+import {
+    createStorageManager,
+    decodeSnapshot,
+    HISTORY_LIMIT,
+    SCHEMA_VERSION,
+    STORAGE_KEY
+} from '../src/services/storageManager.js';
 import {matchFixture} from './fixtures/matches.js';
 
 function fakeStorage(initial = null) {
@@ -13,7 +31,7 @@ function fakeStorage(initial = null) {
     if (initial !== null) entries.set(STORAGE_KEY, initial);
     return {
         writes: 0,
-        getItem: key => entries.get(key) ?? null,
+        getItem: (key) => entries.get(key) ?? null,
         setItem(key, value) {
             this.writes++;
             entries.set(key, value);
@@ -90,18 +108,34 @@ test('malformed records are dropped without discarding valid neighbors', () => {
 
 test('timestamps, counters, board shape and result combinations are validated', () => {
     const valid = matchFixture(1);
-    for (const patch of [{completedAt: '2026-02-30T00:00:00.000Z'}, {completedAt: '2026-01-01'},
-        {moveCount: -1}, {durationMs: Infinity}, {id: '=example'}, {reason: 'draw'}, {board: [...'XXXOOOEEE']},
-        {board: new Array(9)}, {winner: null}, {winningCells: [0, 0, 0]}, {computerLevels: [1]},
-        {speedMode: 'true'}, {mode: 'remote'}]) {
+    for (const patch of [
+        {completedAt: '2026-02-30T00:00:00.000Z'},
+        {completedAt: '2026-01-01'},
+        {moveCount: -1},
+        {durationMs: Infinity},
+        {id: '=example'},
+        {reason: 'draw'},
+        {board: [...'XXXOOOEEE']},
+        {board: new Array(9)},
+        {winner: null},
+        {winningCells: [0, 0, 0]},
+        {computerLevels: [1]},
+        {speedMode: 'true'},
+        {mode: 'remote'}
+    ]) {
         assert.equal(validateMatch({...valid, ...patch}), null, JSON.stringify(patch));
     }
 });
 
 test('invalid preferences fall back field by field', () => {
-    const raw = JSON.stringify({schemaVersion: 1,
-        preferences: {difficulty: '0.25', theme: 'unknown', mode: MODES.single, speedMode: 1}});
-    assert.deepEqual(setup(raw).store.getSnapshot().preferences, {...DEFAULT_PREFERENCES, mode: MODES.single});
+    const raw = JSON.stringify({
+        schemaVersion: 1,
+        preferences: {difficulty: '0.25', theme: 'unknown', mode: MODES.single, speedMode: 1}
+    });
+    assert.deepEqual(setup(raw).store.getSnapshot().preferences, {
+        ...DEFAULT_PREFERENCES,
+        mode: MODES.single
+    });
 });
 
 test('newer snapshots remain byte-for-byte intact while session play continues', () => {
@@ -128,7 +162,9 @@ test('only clear all can replace a newer schema, and it saves a fresh generation
 
 test('version 0 migrates oldest-first history and preferences when next changed', () => {
     const base = [matchFixture(1), matchFixture(2, {outcome: 'draw'})];
-    const {store, adapter, open} = setup(JSON.stringify({schemaVersion: 0, matches: base, preferences: {difficulty: 0}}));
+    const {store, adapter, open} = setup(
+        JSON.stringify({schemaVersion: 0, matches: base, preferences: {difficulty: 0}})
+    );
     assert.equal(store.getSnapshot().preferences.difficulty, 0);
     assert.deepEqual(store.getSnapshot().recentMatches, base);
     assert.equal(record(store, matchFixture(3)).saved, true);
@@ -137,7 +173,11 @@ test('version 0 migrates oldest-first history and preferences when next changed'
 });
 
 test('storage getter throwing SecurityError produces an in-memory session', () => {
-    const store = createStorageManager({getStorage() { throw new DOMException('Blocked', 'SecurityError'); }});
+    const store = createStorageManager({
+        getStorage() {
+            throw new DOMException('Blocked', 'SecurityError');
+        }
+    });
     assert.equal(store.getStatus(), 'unavailable');
     assert.deepEqual(record(store, matchFixture(1)), {accepted: true, saved: false});
     assert.equal(store.getProgress().scores.X, 1);
@@ -147,7 +187,9 @@ test('quota failure keeps the prior disk snapshot and continues in memory', () =
     const {store, adapter, open} = setup();
     record(store, matchFixture(1));
     const saved = adapter.getItem(STORAGE_KEY);
-    adapter.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); };
+    adapter.setItem = () => {
+        throw new DOMException('Full', 'QuotaExceededError');
+    };
     assert.deepEqual(record(store, matchFixture(2, {outcome: 'O'})), {accepted: true, saved: false});
     assert.equal(store.getStatus(), 'unavailable');
     record(store, matchFixture(3, {outcome: 'draw'}));
@@ -161,7 +203,9 @@ test('a failed clear-all write clears only the in-memory session and keeps it pl
     store.updatePreferences({theme: 'theme-minimal'});
     record(store, matchFixture(1));
     const saved = adapter.getItem(STORAGE_KEY);
-    adapter.setItem = () => { throw new DOMException('Full', 'QuotaExceededError'); };
+    adapter.setItem = () => {
+        throw new DOMException('Full', 'QuotaExceededError');
+    };
     assert.equal(store.reset('all'), false);
     assert.equal(store.getStatus(), 'unavailable');
     assert.deepEqual(store.getSnapshot().preferences, DEFAULT_PREFERENCES);
@@ -190,8 +234,14 @@ test('valid match creation yields the canonical schema and detached arrays', () 
 test('creating a match detaches engine state and move attribution', () => {
     const state = {result: {reason: 'win', winner: 'X', winningCells: [0, 1, 2]}, board: [...'XXXOOEEEE']};
     const computerLevels = [1, 1];
-    const match = createMatch(state, {id: 'safe', now: () => 0, mode: MODES.single, speedMode: false,
-        computerLevels, durationMs: Number.NaN});
+    const match = createMatch(state, {
+        id: 'safe',
+        now: () => 0,
+        mode: MODES.single,
+        speedMode: false,
+        computerLevels,
+        durationMs: Number.NaN
+    });
     state.board[0] = 'E';
     state.result.winningCells.pop();
     computerLevels.pop();
@@ -250,7 +300,9 @@ test('an empty or abandoned board cannot create a completed record', () => {
 
 test('human win and loss rates include draws in the denominator', () => {
     const outcomes = ['X', 'O', 'draw', 'X'];
-    const {single, general} = stats(outcomes.map((outcome, index) => matchFixture(index, {mode: MODES.single, outcome})));
+    const {single, general} = stats(
+        outcomes.map((outcome, index) => matchFixture(index, {mode: MODES.single, outcome}))
+    );
     assert.deepEqual(single.rates, {win: 0.5, loss: 0.25, draw: 0.25});
     assert.deepEqual(general.scores, {X: 2, O: 1, ties: 1});
     assert.equal(general.averageMoves, 6.25);
@@ -258,7 +310,9 @@ test('human win and loss rates include draws in the denominator', () => {
 });
 
 test('local matches report independent X, O and draw rates', () => {
-    const {local, single} = stats(['X', 'X', 'O', 'draw', 'O'].map((outcome, id) => matchFixture(id, {outcome})));
+    const {local, single} = stats(
+        ['X', 'X', 'O', 'draw', 'O'].map((outcome, id) => matchFixture(id, {outcome}))
+    );
     assert.deepEqual(local.rates, {X: 0.4, O: 0.4, draw: 0.2});
     assert.deepEqual(local.streaks, {X: {current: 0, best: 2}, O: {current: 1, best: 1}});
     assert.equal(single.matches, 0);
@@ -310,18 +364,34 @@ test('speed and standard mode statistics reflect outcomes, including timeouts', 
 });
 
 test('history filters distinguish human outcomes, player marks, draws, timeouts and pace', () => {
-    const matches = [matchFixture(1), matchFixture(2, {mode: MODES.single, levels: [0, 1], speedMode: true}),
-        matchFixture(3, {mode: MODES.single, outcome: 'timeout'}), matchFixture(4, {outcome: 'draw'})];
-    for (const [filters, index] of [[{outcome: 'X'}, 0], [{mode: MODES.single, difficulty: 'mixed', outcome: 'win', speed: 'speed'}, 1],
-        [{outcome: 'loss'}, 2], [{outcome: 'timeout'}, 2], [{outcome: 'draw', speed: 'standard'}, 3]]) {
+    const matches = [
+        matchFixture(1),
+        matchFixture(2, {mode: MODES.single, levels: [0, 1], speedMode: true}),
+        matchFixture(3, {mode: MODES.single, outcome: 'timeout'}),
+        matchFixture(4, {outcome: 'draw'})
+    ];
+    for (const [filters, index] of [
+        [{outcome: 'X'}, 0],
+        [{mode: MODES.single, difficulty: 'mixed', outcome: 'win', speed: 'speed'}, 1],
+        [{outcome: 'loss'}, 2],
+        [{outcome: 'timeout'}, 2],
+        [{outcome: 'draw', speed: 'standard'}, 3]
+    ]) {
         assert.deepEqual(filterMatches(matches, filters), [matches[index]]);
     }
     assert.deepEqual(filterMatches(matches, {mode: MODES.local, outcome: 'win'}), []);
 });
 
 test('history orders newest timestamp first and breaks timestamp ties by append order', () => {
-    const matches = [matchFixture(1, {time: 1000}), matchFixture(2, {time: 0}), matchFixture(3, {time: 1000})];
-    assert.deepEqual(newestFirst(matches).map(match => match.id), ['round-3', 'round-1', 'round-2']);
+    const matches = [
+        matchFixture(1, {time: 1000}),
+        matchFixture(2, {time: 0}),
+        matchFixture(3, {time: 1000})
+    ];
+    assert.deepEqual(
+        newestFirst(matches).map((match) => match.id),
+        ['round-3', 'round-1', 'round-2']
+    );
     assert.equal(matches[0].id, 'round-1');
 });
 
@@ -343,9 +413,20 @@ test('corrupt archive streaks, category sums and timeouts do not override valid 
     const fixture = matchFixture(1, {mode: MODES.single});
     const aggregate = extendAggregate(createAggregate(), [fixture]);
     assert.deepEqual(validateAggregate(aggregate), aggregate);
-    for (const mutate of [data => { data.single.winning.current = 99; },
-        data => { data.single.pace.speed.loss = 1; }, data => { data.timeouts = 2; },
-        data => { data.moves = -1; }]) {
+    for (const mutate of [
+        (data) => {
+            data.single.winning.current = 99;
+        },
+        (data) => {
+            data.single.pace.speed.loss = 1;
+        },
+        (data) => {
+            data.timeouts = 2;
+        },
+        (data) => {
+            data.moves = -1;
+        }
+    ]) {
         const corrupt = structuredClone(aggregate);
         mutate(corrupt);
         assert.equal(validateAggregate(corrupt), null);
@@ -396,7 +477,11 @@ test('stale tab mutations merge latest unrelated preferences and progress', () =
     record(staleTab, matchFixture(2, {outcome: 'draw'}));
     store.sync();
     assert.deepEqual(store.getProgress().scores, {X: 1, O: 0, ties: 1});
-    assert.deepEqual(store.getSnapshot().preferences, {...DEFAULT_PREFERENCES, theme: 'theme-arcade', difficulty: 0.5});
+    assert.deepEqual(store.getSnapshot().preferences, {
+        ...DEFAULT_PREFERENCES,
+        theme: 'theme-arcade',
+        difficulty: 0.5
+    });
 });
 
 test('an external progress reset invalidates a round started under the previous generation', () => {
@@ -443,13 +528,26 @@ test('CSV escapes quotes, commas and newlines and neutralizes spreadsheet formul
     }
     const csv = serializeCSV([matchFixture(1)]);
     assert.match(csv, /"Match ID","Completed at \(UTC\)"/);
-    assert.match(csv, /"round-1","2026-01-01T00:00:00.000Z","local-two-player","","X win","X","win","false","5","4600"\r\n$/);
+    assert.match(
+        csv,
+        /"round-1","2026-01-01T00:00:00.000Z","local-two-player","","X win","X","win","false","5","4600"\r\n$/
+    );
 });
 
 test('snapshot decoder recovers from non-array history and nonsensical schema tags', () => {
     assert.equal(decodeSnapshot('{"schemaVersion":"1"}').status, 'recovered');
-    assert.equal(decodeSnapshot(JSON.stringify({schemaVersion: 1, preferences: DEFAULT_PREFERENCES,
-        archivedStatistics: createAggregate(), recentMatches: '', persistenceMetadata: {progressId: 'initial'}})).status, 'recovered');
+    assert.equal(
+        decodeSnapshot(
+            JSON.stringify({
+                schemaVersion: 1,
+                preferences: DEFAULT_PREFERENCES,
+                archivedStatistics: createAggregate(),
+                recentMatches: '',
+                persistenceMetadata: {progressId: 'initial'}
+            })
+        ).status,
+        'recovered'
+    );
 });
 
 test('seven local dates are ordered and include days without any rounds', () => {
@@ -460,6 +558,12 @@ test('seven local dates are ordered and include days without any rounds', () => 
         matchFixture('recent', {time: new Date(2026, 5, 10, 12).valueOf()})
     ];
     const days = recentDailyActivity(matches, midnight);
-    assert.deepEqual(days.map(day => day.date.getDate()), [6, 7, 8, 9, 10, 11, 12]);
-    assert.deepEqual(days.map(day => day.matches), [0, 0, 0, 0, 1, 0, 1]);
+    assert.deepEqual(
+        days.map((day) => day.date.getDate()),
+        [6, 7, 8, 9, 10, 11, 12]
+    );
+    assert.deepEqual(
+        days.map((day) => day.matches),
+        [0, 0, 0, 0, 1, 0, 1]
+    );
 });
