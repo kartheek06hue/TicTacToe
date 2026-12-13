@@ -8,6 +8,7 @@ from urllib.parse import urljoin, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from browser_fonts import local_display_font_loaded
 from browser_runner import launch_browser
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,10 +46,7 @@ def verify_site(page, url, revision=None):
     page.locator('[data-view="play"]').click()
     for theme, (family, _) in FONTS.items():
         page.locator("#theme-select").select_option(theme)
-        assert page.evaluate("""async name => {
-            await document.fonts.ready;
-            return [...document.fonts].some(font => font.family === name && font.status === 'loaded');
-        }""", family), f"Local font did not load: {family}"
+        assert local_display_font_loaded(page, family), f"Local font did not load: {family}"
     for remote, relative in expected_urls.items():
         response = responses.get(remote)
         assert response and response.ok, f"Missing required resource: {remote}"

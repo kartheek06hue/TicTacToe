@@ -8,7 +8,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 from browser_runner import engine, launch_browser
@@ -383,6 +383,11 @@ class GameTest(GameBrowserCase):
             const createOscillator = AudioContext.prototype.createOscillator;
             AudioContext.prototype.createOscillator = function () {
                 const oscillator = createOscillator.call(this);
+                if (!oscillatorContexts.length) {
+                    const reportState = () => document.body.dataset.testAudioState = this.state;
+                    this.addEventListener('statechange', reportState);
+                    reportState();
+                }
                 const start = oscillator.start.bind(oscillator);
                 oscillator.start = (...args) => {
                     start(...args);
@@ -400,6 +405,8 @@ class GameTest(GameBrowserCase):
         cell = self.page.locator('[id="0"]').bounding_box()
         self.page.mouse.click(cell["x"] + cell["width"] / 2, cell["y"] + cell["height"] / 2)
         self.assertEqual(dialogue.inner_text(), '"Bold choice..."')
+        # Web Audio resumes independently of the synthetic game clock.
+        expect(self.page.locator("body")).to_have_attribute("data-test-audio-state", "running")
         self.page.clock.run_for(500)
         self.play(1)
         self.page.clock.run_for(500)
