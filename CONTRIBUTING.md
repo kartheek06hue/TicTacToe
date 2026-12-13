@@ -8,11 +8,13 @@ Use Node.js 24.22.3 from [`.nvmrc`](.nvmrc) and Python 3.12 to match GitHub Acti
 git fetch origin main
 git switch -c feature/short-description origin/main
 npm ci
-python3 -m venv .venv
-. .venv/bin/activate
+python3 -m venv ../TicTacToe-qa-venv
+. ../TicTacToe-qa-venv/bin/activate
 python3 -m pip install -r requirements-dev.txt
 python3 -m playwright install chromium firefox webkit
 ```
+
+Keep the virtual environment outside the checkout so ESLint scans project files without picking up Playwright's bundled JavaScript.
 
 On supported Linux systems, install missing browser libraries with `python3 -m playwright install --with-deps chromium firefox webkit` if your environment grants system package access. The runner can use system Chromium, with `CHROMIUM_PATH` available to select its executable. Set `PLAYWRIGHT_MANAGED=1` for the installed Playwright build and unset any executable override. Firefox and WebKit use Playwright-managed builds.
 

@@ -4,20 +4,9 @@ Development runs in the TicTacToe Codex Cloud workspace. GitHub Actions uses Ubu
 
 ## Setup and commands
 
-From the repository root in Cloud, use the preinstalled Node and Python when they match the project versions. Install dependencies using the npm lockfile and the Python requirements file.
-
-```sh
-npm ci
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install -r requirements-dev.txt
-```
+From the repository root in Cloud, use the preinstalled Node and Python when they match the project versions. The contributing guide uses the npm lockfile and pinned Python requirements and keeps the virtual environment outside the checkout so ESLint scans project files. [Development setup](../CONTRIBUTING.md#setup)
 
 For Playwright-managed executables, install the engines permitted by your Cloud configuration. GitHub-hosted runners also install the operating-system libraries through `--with-deps`.
-
-```sh
-python3 -m playwright install chromium firefox webkit
-```
 
 | Command                         | What it checks                                                                                         |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------ |
