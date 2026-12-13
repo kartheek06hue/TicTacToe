@@ -3,8 +3,8 @@ import test from 'node:test';
 import {chooseComputerMove, minimax} from '../src/core/aiEngine.js';
 
 const lines = ['012', '345', '678', '036', '147', '258', '048', '246'];
-const otherPlayer = player => player === 'X' ? 'O' : 'X';
-const legalMoves = board => [...board.keys()].filter(index => board[index] === 'E');
+const otherPlayer = (player) => (player === 'X' ? 'O' : 'X');
+const legalMoves = (board) => [...board.keys()].filter((index) => board[index] === 'E');
 
 function outcome(board) {
     for (const [a, b, c] of lines) {
@@ -27,13 +27,17 @@ function referenceScore(board, player, depth) {
     if (result === 'draw') return 0;
     if (result) return result === player ? 10 - depth : depth - 10;
 
-    return Math.max(...legalMoves(board).map(index =>
-        -referenceScore(withMove(board, index, player), otherPlayer(player), depth + 1)
-    )) || 0;
+    return (
+        Math.max(
+            ...legalMoves(board).map(
+                (index) => -referenceScore(withMove(board, index, player), otherPlayer(player), depth + 1)
+            )
+        ) || 0
+    );
 }
 
 function referenceMoves(board, player) {
-    return legalMoves(board).map(index => ({
+    return legalMoves(board).map((index) => ({
         index,
         score: -referenceScore(withMove(board, index, player), otherPlayer(player), 1) || 0
     }));
@@ -83,7 +87,7 @@ test('search leaves the caller board intact across calls and accepts frozen inpu
     assert.deepEqual(minimax(Object.freeze(board), 'X'), result);
 });
 
-test('alpha-beta agrees with the oracle on every reachable nonterminal board', t => {
+test('alpha-beta agrees with the oracle on every reachable nonterminal board', (t) => {
     const visited = new Set();
 
     function visit(board, player) {
@@ -92,14 +96,19 @@ test('alpha-beta agrees with the oracle on every reachable nonterminal board', t
         visited.add(position);
 
         const moves = referenceMoves(board, player);
-        const expectedScore = Math.max(...moves.map(move => move.score));
+        const expectedScore = Math.max(...moves.map((move) => move.score));
         const {index, score} = minimax(board, player);
         assert.equal(score, expectedScore, `${position}, ${player} to move`);
-        assert.ok(moves.some(move => move.index === index && move.score === expectedScore),
-            `${position}, ${player} to move, selected index ${index}`);
+        assert.ok(
+            moves.some((move) => move.index === index && move.score === expectedScore),
+            `${position}, ${player} to move, selected index ${index}`
+        );
 
-        assert.equal(index, moves.find(move => move.score === expectedScore).index,
-            `${position}, ${player} to move, first optimal move`);
+        assert.equal(
+            index,
+            moves.find((move) => move.score === expectedScore).index,
+            `${position}, ${player} to move, first optimal move`
+        );
 
         for (const move of moves) {
             visit(withMove(board, move.index, player), otherPlayer(player));
@@ -111,7 +120,7 @@ test('alpha-beta agrees with the oracle on every reachable nonterminal board', t
     t.diagnostic(`Verified ${visited.size} distinct reachable nonterminal boards.`);
 });
 
-test('Expert as O never loses against any legal sequence of X moves', t => {
+test('Expert as O never loses against any legal sequence of X moves', (t) => {
     const results = {X: 0, O: 0, draw: 0};
 
     function play(board, player) {
@@ -144,12 +153,18 @@ test('the random branch samples each empty cell in row-major order', () => {
     const empty = [1, 3, 4, 6, 8];
     for (const [bucket, index] of empty.entries()) {
         const rolls = [0, (bucket + 0.5) / empty.length];
-        assert.equal(chooseComputerMove(board, 'X', 0, () => rolls.shift()), index);
+        assert.equal(
+            chooseComputerMove(board, 'X', 0, () => rolls.shift()),
+            index
+        );
     }
 });
 
 test('computer selection returns no move in completed positions', () => {
     for (const position of ['XXXOOEEEE', 'XOXOXXOXO']) {
-        assert.equal(chooseComputerMove([...position], 'O', 0, () => 0), undefined);
+        assert.equal(
+            chooseComputerMove([...position], 'O', 0, () => 0),
+            undefined
+        );
     }
 });

@@ -1,5 +1,6 @@
 from playwright.sync_api import expect
 
+from browser_fonts import local_display_font_loaded
 from test_game import GameBrowserCase
 
 
@@ -292,10 +293,7 @@ class PremiumUITest(GameBrowserCase):
             ("arcade", "Press Start 2P", "press-start-2p-latin-400.woff2"),
         ):
             self.page.locator("#theme-select").select_option(f"theme-{theme}")
-            self.assertTrue(self.page.evaluate("""async name => {
-                await document.fonts.ready;
-                return [...document.fonts].some(font => font.family === name && font.status === 'loaded');
-            }""", font))
+            self.assertTrue(local_display_font_loaded(self.page, font), font)
             self.assertIn(f"assets/{file}", self.requests)
 
         page = self.browser.new_page(viewport={"width": 320, "height": 568})
@@ -341,7 +339,10 @@ class PremiumUITest(GameBrowserCase):
                     expect(self.page.locator(".card.O")).to_have_count(1)
 
     def test_mobile_touch_and_landscape_scroll(self):
-        context = self.browser.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True)
+        # Firefox supports touch emulation, but Playwright cannot enable its mobile viewport mode.
+        context = self.browser.new_context(
+            viewport={"width": 844, "height": 390}, is_mobile=self.engine != "firefox", has_touch=True
+        )
         self.addCleanup(context.close)
         page = context.new_page()
         errors = []

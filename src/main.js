@@ -11,7 +11,7 @@ import {createRenderer} from './ui/renderer.js';
 import {createStatisticsView} from './ui/statisticsView.js';
 import {bindThemeManager} from './ui/themeManager.js';
 
-const get = id => document.getElementById(id);
+const get = (id) => document.getElementById(id);
 const storage = createStorageManager();
 let progress = storage.getProgress();
 const renderer = createRenderer(document);
@@ -40,14 +40,16 @@ function syncProgress({changedProgress = false, restorePreferences = false} = {}
     game.setScores(progress.scores);
     if (restorePreferences) restoreSettings();
     else if (changedProgress || progress.id !== previous.id) controller.restart(false);
-    else if (Object.keys(progress.scores).some(key => previous.scores[key] !== progress.scores[key])) {
+    else if (Object.keys(progress.scores).some((key) => previous.scores[key] !== progress.scores[key])) {
         renderer.renderScoreboard(game.getState());
     }
     renderSavedData();
 }
 
 const controller = createGameController({
-    game, renderer, timer: createTimerManager(),
+    game,
+    renderer,
+    timer: createTimerManager(),
     audio: createAudioManager(window.AudioContext || window.webkitAudioContext),
     dialogue: createBotDialogue(get('bot-dialogue'), get('opponent')),
     onCompleted(match) {
@@ -64,7 +66,7 @@ function savePreference(patch) {
     syncProgress(storage.updatePreferences(patch));
 }
 
-const theme = bindThemeManager(document, value => {
+const theme = bindThemeManager(document, (value) => {
     theme.render(value);
     savePreference({theme: value});
 });
@@ -95,7 +97,7 @@ renderer.bindControls({
 restoreSettings();
 renderSavedData();
 
-window.addEventListener('storage', event => {
+window.addEventListener('storage', (event) => {
     if (event.key !== STORAGE_KEY && event.key !== null) return;
     syncProgress(storage.sync());
 });
@@ -125,9 +127,18 @@ for (const format of ['json', 'csv']) {
 }
 
 const resetCopy = {
-    progress: ['Reset progress', 'This clears the scoreboard, lifetime statistics and match history. An active round will end.'],
-    preferences: ['Reset preferences', 'This restores the original theme, game mode, difficulty and speed setting. An active round will end.'],
-    all: ['Clear all saved data', 'This clears all Tic-Tac-Toe progress and preferences in this browser. An active round will end.']
+    progress: [
+        'Reset progress',
+        'This clears the scoreboard, lifetime statistics and match history. An active round will end.'
+    ],
+    preferences: [
+        'Reset preferences',
+        'This restores the original theme, game mode, difficulty and speed setting. An active round will end.'
+    ],
+    all: [
+        'Clear all saved data',
+        'This clears all Tic-Tac-Toe progress and preferences in this browser. An active round will end.'
+    ]
 };
 const resetDialog = get('reset-dialog');
 let resetTrigger;
@@ -147,9 +158,13 @@ resetDialog.addEventListener('close', () => {
         const scope = resetTrigger.dataset.reset;
         const saved = storage.reset(scope);
         syncProgress({changedProgress: scope === 'progress', restorePreferences: scope !== 'progress'});
-        get('reset-feedback').textContent = saved ? {
-            progress: 'Progress reset.', preferences: 'Default preferences restored.', all: 'All saved Tic-Tac-Toe data cleared.'
-        }[scope] : 'Reset applied for this session only. Saved data could not be changed.';
+        get('reset-feedback').textContent = saved
+            ? {
+                  progress: 'Progress reset.',
+                  preferences: 'Default preferences restored.',
+                  all: 'All saved Tic-Tac-Toe data cleared.'
+              }[scope]
+            : 'Reset applied for this session only. Saved data could not be changed.';
     }
     resetTrigger.focus();
 });

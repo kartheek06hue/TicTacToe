@@ -11,15 +11,33 @@ export const sequences = {
     emptyTimeout: []
 };
 
-export function matchFixture(id, {mode = MODES.local, outcome = 'X', difficulty = 1,
-    speedMode = false, elapsedMs = 4600, time = Date.UTC(2026, 0, 1), levels} = {}) {
+export function matchFixture(
+    id,
+    {
+        mode = MODES.local,
+        outcome = 'X',
+        difficulty = 1,
+        speedMode = false,
+        elapsedMs = 4600,
+        time = Date.UTC(2026, 0, 1),
+        levels
+    } = {}
+) {
     const game = createGameEngine();
     for (const move of sequences[outcome]) game.play(move);
     const timeout = outcome.toLowerCase().includes('timeout');
     if (timeout) game.expireTurn();
     const state = game.getState();
-    const computerLevels = mode === MODES.single ? levels ??
-        Array(state.board.filter(mark => mark === 'O').length).fill(difficulty) : [];
-    return createMatch(state, {id: `round-${id}`, now: () => time, mode,
-        speedMode: timeout || speedMode, computerLevels, durationMs: elapsedMs});
+    const computerLevels =
+        mode === MODES.single
+            ? (levels ?? Array(state.board.filter((mark) => mark === 'O').length).fill(difficulty))
+            : [];
+    return createMatch(state, {
+        id: `round-${id}`,
+        now: () => time,
+        mode,
+        speedMode: timeout || speedMode,
+        computerLevels,
+        durationMs: elapsedMs
+    });
 }

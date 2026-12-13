@@ -1,240 +1,384 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tic-Tac-Toe</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23252647'/%3E%3Cpath d='m9 9 9 9m0-9-9 9' stroke='%23b5aeff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='26' r='5' fill='none' stroke='%2369e0ce' stroke-width='3'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="./style.css">
-    <script type="module" src="./src/main.js" blocking="render"></script>
-</head>
-<body class="theme-glass">
-    <header class="site-header">
-        <div class="header-inner">
-            <div class="brand">
-                <div class="brand-mark" aria-hidden="true"><i class="symbol symbol-x"></i><i class="symbol symbol-o"></i></div>
-                <h1>Tic-Tac-Toe</h1>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Tic-Tac-Toe</title>
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23252647'/%3E%3Cpath d='m9 9 9 9m0-9-9 9' stroke='%23b5aeff' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='26' cy='26' r='5' fill='none' stroke='%2369e0ce' stroke-width='3'/%3E%3C/svg%3E"
+        />
+        <link rel="stylesheet" href="./style.css" />
+        <script type="module" src="./src/main.js" blocking="render"></script>
+    </head>
+    <body class="theme-glass">
+        <header class="site-header">
+            <div class="header-inner">
+                <div class="brand">
+                    <div class="brand-mark" aria-hidden="true"
+                        ><i class="symbol symbol-x"></i><i class="symbol symbol-o"></i
+                    ></div>
+                    <h1>Tic-Tac-Toe</h1>
+                </div>
+                <a class="guide-link" href="#how-to-play"
+                    >How to play
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-5-5 5 5 5-5" /></svg
+                ></a>
             </div>
-            <a class="guide-link" href="#how-to-play">How to play <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-5-5 5 5 5-5"/></svg></a>
-        </div>
-    </header>
+        </header>
 
-    <main id="main_container">
-        <nav class="view-navigation" aria-label="Game views">
-            <button type="button" data-view="play" aria-controls="play-view" aria-current="page">Play</button>
-            <button type="button" data-view="statistics" aria-controls="statistics-view">Statistics</button>
-            <button type="button" data-view="history" aria-controls="history-view">Match history</button>
-        </nav>
-        <p id="storage-status" class="storage-status sr-only" role="status"></p>
-        <div id="play-view" class="play-layout">
-            <section class="panel arena" aria-labelledby="play-title">
-                <div class="play-heading">
-                    <h2 id="play-title" class="visually-hidden-title">Play</h2>
-                    <div id="mode-selection" role="group" aria-label="Game mode">
-                        <button type="button" id="btn-1p" class="mode-btn" aria-pressed="false">Single player</button>
-                        <button type="button" id="btn-2p" class="mode-btn active" aria-pressed="true">Two players</button>
-                    </div>
-                </div>
-
-                <div id="scoreboard" role="group" aria-label="Scoreboard">
-                    <div class="score-box score-x" id="score-card-X">
-                        <i class="symbol symbol-x" aria-hidden="true"></i>
-                        <div><div class="score-label" id="label-X">Player X</div><span id="score-X">0</span></div>
-                    </div>
-                    <div class="score-box score-draws">
-                        <i class="symbol symbol-draw" aria-hidden="true"></i>
-                        <div><div class="score-label">Draws</div><span id="score-ties">0</span></div>
-                    </div>
-                    <div class="score-box score-o" id="score-card-O">
-                        <i class="symbol symbol-o" aria-hidden="true"></i>
-                        <div><div class="score-label" id="label-O">Player O</div><span id="score-O">0</span></div>
-                    </div>
-                </div>
-
-                <div class="board-area">
-                    <div class="round-status" data-tone="X">
-                        <div class="status-symbol" aria-hidden="true"><i class="symbol"></i></div>
-                        <div role="status" aria-atomic="true">
-                            <div id="announce">Player X's turn</div>
-                            <div id="score-announcement" class="sr-only"></div>
+        <main id="main_container">
+            <nav class="view-navigation" aria-label="Game views">
+                <button type="button" data-view="play" aria-controls="play-view" aria-current="page"
+                    >Play</button
+                >
+                <button type="button" data-view="statistics" aria-controls="statistics-view"
+                    >Statistics</button
+                >
+                <button type="button" data-view="history" aria-controls="history-view">Match history</button>
+            </nav>
+            <p id="storage-status" class="storage-status sr-only" role="status"></p>
+            <div id="play-view" class="play-layout">
+                <section class="panel arena" aria-labelledby="play-title">
+                    <div class="play-heading">
+                        <h2 id="play-title" class="visually-hidden-title">Play</h2>
+                        <div id="mode-selection" role="group" aria-label="Game mode">
+                            <button type="button" id="btn-1p" class="mode-btn" aria-pressed="false"
+                                >Single player</button
+                            >
+                            <button type="button" id="btn-2p" class="mode-btn active" aria-pressed="true"
+                                >Two players</button
+                            >
                         </div>
                     </div>
 
-                    <div id="timer-display" hidden>
-                        <div class="timer-copy">
-                            <span id="timer-label">Time left</span>
-                            <span id="timer-value"><b id="time-left">5</b> s</span>
+                    <div id="scoreboard" role="group" aria-label="Scoreboard">
+                        <div class="score-box score-x" id="score-card-X">
+                            <i class="symbol symbol-x" aria-hidden="true"></i>
+                            <div
+                                ><div class="score-label" id="label-X">Player X</div
+                                ><span id="score-X">0</span></div
+                            >
                         </div>
-                        <progress id="timer-progress" aria-label="Seconds remaining"></progress>
-                    </div>
-
-                    <div id="board-instructions" class="sr-only">Use arrow keys to move. Press Enter or Space to place a mark.</div>
-                    <div class="board-frame">
-                        <div id="container" role="group" aria-label="Tic-tac-toe board" aria-describedby="board-instructions">
-                            <button type="button" class="card" id="0" aria-label="Row 1, column 1, empty"></button>
-                            <button type="button" class="card" id="1" aria-label="Row 1, column 2, empty" tabindex="-1"></button>
-                            <button type="button" class="card" id="2" aria-label="Row 1, column 3, empty" tabindex="-1"></button>
-                            <button type="button" class="card" id="3" aria-label="Row 2, column 1, empty" tabindex="-1"></button>
-                            <button type="button" class="card" id="4" aria-label="Row 2, column 2, empty" tabindex="-1"></button>
-                            <button type="button" class="card" id="5" aria-label="Row 2, column 3, empty" tabindex="-1"></button>
-                            <button type="button" class="card" id="6" aria-label="Row 3, column 1, empty" tabindex="-1"></button>
-                            <button type="button" class="card" id="7" aria-label="Row 3, column 2, empty" tabindex="-1"></button>
-                            <button type="button" class="card" id="8" aria-label="Row 3, column 3, empty" tabindex="-1"></button>
+                        <div class="score-box score-draws">
+                            <i class="symbol symbol-draw" aria-hidden="true"></i>
+                            <div><div class="score-label">Draws</div><span id="score-ties">0</span></div>
+                        </div>
+                        <div class="score-box score-o" id="score-card-O">
+                            <i class="symbol symbol-o" aria-hidden="true"></i>
+                            <div
+                                ><div class="score-label" id="label-O">Player O</div
+                                ><span id="score-O">0</span></div
+                            >
                         </div>
                     </div>
 
-                    <div class="action-buttons">
-                        <button type="button" class="button" id="hint-btn" aria-describedby="hint-note">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6m-5 4h4M8 14a6 6 0 1 1 8 0c-.6.6-1 1.2-1 2h-6c0-.8-.4-1.4-1-2Z"/></svg>
-                            Hint
-                        </button>
-                        <button type="button" class="button primary" id="restart">
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 5v6h6"/></svg>
-                            New round
-                        </button>
+                    <div class="board-area">
+                        <div class="round-status" data-tone="X">
+                            <div class="status-symbol" aria-hidden="true"><i class="symbol"></i></div>
+                            <div role="status" aria-atomic="true">
+                                <div id="announce">Player X's turn</div>
+                                <div id="score-announcement" class="sr-only"></div>
+                            </div>
+                        </div>
+
+                        <div id="timer-display" hidden>
+                            <div class="timer-copy">
+                                <span id="timer-label">Time left</span>
+                                <span id="timer-value"><b id="time-left">5</b> s</span>
+                            </div>
+                            <progress id="timer-progress" aria-label="Seconds remaining"></progress>
+                        </div>
+
+                        <div id="board-instructions" class="sr-only"
+                            >Use arrow keys to move. Press Enter or Space to place a mark.</div
+                        >
+                        <div class="board-frame">
+                            <div
+                                id="container"
+                                role="group"
+                                aria-label="Tic-tac-toe board"
+                                aria-describedby="board-instructions"
+                            >
+                                <button
+                                    type="button"
+                                    class="card"
+                                    id="0"
+                                    aria-label="Row 1, column 1, empty"
+                                ></button>
+                                <button
+                                    type="button"
+                                    class="card"
+                                    id="1"
+                                    aria-label="Row 1, column 2, empty"
+                                    tabindex="-1"
+                                ></button>
+                                <button
+                                    type="button"
+                                    class="card"
+                                    id="2"
+                                    aria-label="Row 1, column 3, empty"
+                                    tabindex="-1"
+                                ></button>
+                                <button
+                                    type="button"
+                                    class="card"
+                                    id="3"
+                                    aria-label="Row 2, column 1, empty"
+                                    tabindex="-1"
+                                ></button>
+                                <button
+                                    type="button"
+                                    class="card"
+                                    id="4"
+                                    aria-label="Row 2, column 2, empty"
+                                    tabindex="-1"
+                                ></button>
+                                <button
+                                    type="button"
+                                    class="card"
+                                    id="5"
+                                    aria-label="Row 2, column 3, empty"
+                                    tabindex="-1"
+                                ></button>
+                                <button
+                                    type="button"
+                                    class="card"
+                                    id="6"
+                                    aria-label="Row 3, column 1, empty"
+                                    tabindex="-1"
+                                ></button>
+                                <button
+                                    type="button"
+                                    class="card"
+                                    id="7"
+                                    aria-label="Row 3, column 2, empty"
+                                    tabindex="-1"
+                                ></button>
+                                <button
+                                    type="button"
+                                    class="card"
+                                    id="8"
+                                    aria-label="Row 3, column 3, empty"
+                                    tabindex="-1"
+                                ></button>
+                            </div>
+                        </div>
+
+                        <div class="action-buttons">
+                            <button type="button" class="button" id="hint-btn" aria-describedby="hint-note">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path
+                                        d="M9 18h6m-5 4h4M8 14a6 6 0 1 1 8 0c-.6.6-1 1.2-1 2h-6c0-.8-.4-1.4-1-2Z"
+                                    />
+                                </svg>
+                                Hint
+                            </button>
+                            <button type="button" class="button primary" id="restart">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 11a9 9 0 1 1 2.6 7M3 5v6h6" />
+                                </svg>
+                                New round
+                            </button>
+                        </div>
+                        <p id="hint-note">Get a suggestion for your next move.</p>
+                        <div id="hint-announcement" class="sr-only" role="status"></div>
                     </div>
-                    <p id="hint-note">Get a suggestion for your next move.</p>
-                    <div id="hint-announcement" class="sr-only" role="status"></div>
+                </section>
+
+                <div class="sidebar">
+                    <section class="panel settings" aria-labelledby="settings-title">
+                        <div class="section-heading">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M4 7h8m4 0h4M4 17h4m4 0h8" />
+                                <circle cx="14" cy="7" r="2" />
+                                <circle cx="10" cy="17" r="2" />
+                            </svg>
+                            <h2 id="settings-title">Game settings</h2>
+                        </div>
+                        <div class="setting" id="difficulty-selection" hidden>
+                            <label for="difficulty">Computer difficulty</label>
+                            <select id="difficulty" aria-describedby="difficulty-description">
+                                <option value="0">Novice</option>
+                                <option value="0.25">Apprentice</option>
+                                <option value="0.5">Intermediate</option>
+                                <option value="0.75">Advanced</option>
+                                <option value="1" selected>Expert</option>
+                            </select>
+                            <p id="difficulty-description">Always optimal. Unbeatable in legal play.</p>
+                        </div>
+                        <div class="setting">
+                            <label class="switch-row" for="speed-checkbox">
+                                <span
+                                    ><strong>Speed mode</strong
+                                    ><small id="speed-description"
+                                        >5 seconds per turn. Only human turns are timed.</small
+                                    ></span
+                                >
+                                <input
+                                    type="checkbox"
+                                    role="switch"
+                                    id="speed-checkbox"
+                                    aria-label="Speed mode"
+                                    aria-describedby="speed-description"
+                                />
+                            </label>
+                        </div>
+                        <div class="setting">
+                            <label for="theme-select">Theme</label>
+                            <select id="theme-select">
+                                <option value="theme-glass" selected>Glassmorphism</option>
+                                <option value="theme-cyberpunk">Cyberpunk Neon</option>
+                                <option value="theme-arcade">Retro Arcade</option>
+                                <option value="theme-minimal">Monochrome Minimal</option>
+                            </select>
+                        </div>
+                    </section>
+                    <section class="panel opponent" id="opponent" aria-labelledby="opponent-title" hidden>
+                        <div class="section-heading">
+                            <i class="symbol symbol-o" aria-hidden="true"></i>
+                            <h2 id="opponent-title">Computer</h2>
+                        </div>
+                        <p id="bot-dialogue"></p>
+                    </section>
+                    <section class="panel guide" id="how-to-play" aria-labelledby="guide-title" tabindex="-1">
+                        <div class="section-heading">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <rect x="3" y="6" width="18" height="12" rx="2" />
+                                <path d="M7 10h.01m3.33 0h.01m3.33 0h.01M17 10h.01M8 14h8" />
+                            </svg>
+                            <h2 id="guide-title">How to play</h2>
+                        </div>
+                        <p>Line up three of your marks in a row, column or diagonal to win.</p>
+                        <dl class="key-guide" id="board-keys">
+                            <div
+                                ><dt>Enter or leave the board</dt
+                                ><dd><kbd>Tab</kbd> <span>or</span> <kbd>Shift + Tab</kbd></dd></div
+                            >
+                            <div
+                                ><dt>Move between cells</dt><dd><kbd>Arrow keys</kbd></dd></div
+                            >
+                            <div
+                                ><dt>Place a mark</dt
+                                ><dd><kbd>Enter</kbd> <span>or</span> <kbd>Space</kbd></dd></div
+                            >
+                        </dl>
+                    </section>
                 </div>
-            </section>
-
-            <div class="sidebar">
-                <section class="panel settings" aria-labelledby="settings-title">
-                    <div class="section-heading">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8m4 0h4M4 17h4m4 0h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-                        <h2 id="settings-title">Game settings</h2>
-                    </div>
-                    <div class="setting" id="difficulty-selection" hidden>
-                        <label for="difficulty">Computer difficulty</label>
-                        <select id="difficulty" aria-describedby="difficulty-description">
-                            <option value="0">Novice</option>
-                            <option value="0.25">Apprentice</option>
-                            <option value="0.5">Intermediate</option>
-                            <option value="0.75">Advanced</option>
-                            <option value="1" selected>Expert</option>
-                        </select>
-                        <p id="difficulty-description">Always optimal. Unbeatable in legal play.</p>
-                    </div>
-                    <div class="setting">
-                        <label class="switch-row" for="speed-checkbox">
-                            <span><strong>Speed mode</strong><small id="speed-description">5 seconds per turn. Only human turns are timed.</small></span>
-                            <input type="checkbox" role="switch" id="speed-checkbox" aria-label="Speed mode" aria-describedby="speed-description">
-                        </label>
-                    </div>
-                    <div class="setting">
-                        <label for="theme-select">Theme</label>
-                        <select id="theme-select">
-                            <option value="theme-glass" selected>Glassmorphism</option>
-                            <option value="theme-cyberpunk">Cyberpunk Neon</option>
-                            <option value="theme-arcade">Retro Arcade</option>
-                            <option value="theme-minimal">Monochrome Minimal</option>
-                        </select>
-                    </div>
-                </section>
-                <section class="panel opponent" id="opponent" aria-labelledby="opponent-title" hidden>
-                    <div class="section-heading">
-                        <i class="symbol symbol-o" aria-hidden="true"></i>
-                        <h2 id="opponent-title">Computer</h2>
-                    </div>
-                    <p id="bot-dialogue"></p>
-                </section>
-                <section class="panel guide" id="how-to-play" aria-labelledby="guide-title" tabindex="-1">
-                    <div class="section-heading">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01m3.33 0h.01m3.33 0h.01M17 10h.01M8 14h8"/></svg>
-                        <h2 id="guide-title">How to play</h2>
-                    </div>
-                    <p>Line up three of your marks in a row, column or diagonal to win.</p>
-                    <dl class="key-guide" id="board-keys">
-                        <div><dt>Enter or leave the board</dt><dd><kbd>Tab</kbd> <span>or</span> <kbd>Shift + Tab</kbd></dd></div>
-                        <div><dt>Move between cells</dt><dd><kbd>Arrow keys</kbd></dd></div>
-                        <div><dt>Place a mark</dt><dd><kbd>Enter</kbd> <span>or</span> <kbd>Space</kbd></dd></div>
-                    </dl>
-                </section>
             </div>
-        </div>
 
-        <section id="statistics-view" class="analytics-view" aria-labelledby="statistics-title" hidden>
-            <header class="panel analytics-header">
-                <div>
-                    <p class="section-label">Lifetime performance</p>
-                    <h2 id="statistics-title" tabindex="-1">Statistics</h2>
-                </div>
-                <div class="field">
-                    <label for="statistics-mode">Statistics mode</label>
-                    <select id="statistics-mode">
-                        <option value="single-player">Single player</option>
-                        <option value="local-two-player">Local two-player</option>
-                    </select>
-                </div>
-            </header>
-            <div id="statistics-content" class="analytics-content"></div>
-        </section>
-
-        <section id="history-view" class="analytics-view" aria-labelledby="history-title" hidden>
-            <header class="panel analytics-header">
-                <div>
-                    <p class="section-label">Retained rounds</p>
-                    <h2 id="history-title" tabindex="-1">Match history</h2>
-                    <p class="analytics-note">Review your latest 500 completed matches.</p>
-                </div>
-                <div class="data-actions" role="group" aria-label="Export data">
-                    <button class="button" id="export-json" type="button">Export JSON</button>
-                    <button class="button" id="export-csv" type="button">Export CSV</button>
-                </div>
-                <p class="analytics-note export-note">JSON includes lifetime totals and retained matches. CSV includes retained matches.</p>
-            </header>
-
-            <section class="panel history-results" aria-labelledby="results-title">
-                <h3 id="results-title">Completed matches</h3>
-                <div class="history-filters" role="group" aria-label="Match filters">
-                    <div class="field">
-                        <label for="filter-mode">Mode</label>
-                        <select id="filter-mode"><option value="">All modes</option><option value="single-player">Single player</option><option value="local-two-player">Local two-player</option></select>
+            <section id="statistics-view" class="analytics-view" aria-labelledby="statistics-title" hidden>
+                <header class="panel analytics-header">
+                    <div>
+                        <p class="section-label">Lifetime performance</p>
+                        <h2 id="statistics-title" tabindex="-1">Statistics</h2>
                     </div>
                     <div class="field">
-                        <label for="filter-difficulty">Difficulty</label>
-                        <select id="filter-difficulty"><option value="">All difficulties</option></select>
+                        <label for="statistics-mode">Statistics mode</label>
+                        <select id="statistics-mode">
+                            <option value="single-player">Single player</option>
+                            <option value="local-two-player">Local two-player</option>
+                        </select>
                     </div>
-                    <div class="field">
-                        <label for="filter-outcome">Outcome</label>
-                        <select id="filter-outcome"><option value="">All outcomes</option><option value="win">Human wins</option><option value="loss">Human losses</option><option value="X">Local X wins</option><option value="O">Local O wins</option><option value="draw">Draws</option><option value="timeout">Timeouts</option></select>
-                    </div>
-                    <div class="field">
-                        <label for="filter-speed">Pace</label>
-                        <select id="filter-speed"><option value="">Any pace</option><option value="standard">Standard</option><option value="speed">Speed mode</option></select>
-                    </div>
-                    <button class="button" id="reset-filters" type="button">Reset filters</button>
-                </div>
-                <p class="analytics-note" id="history-count" role="status"></p>
-                <ul id="match-list" class="match-list" role="list" aria-label="Matching rounds"></ul>
-                <p id="history-empty" class="empty-state" hidden></p>
-                <nav id="history-pages" class="history-pages" aria-label="Match history pages" hidden>
-                    <button class="button" id="history-prev" type="button">Previous</button>
-                    <span id="history-page" class="analytics-note" role="status"></span>
-                    <button class="button" id="history-next" type="button">Next</button>
-                </nav>
+                </header>
+                <div id="statistics-content" class="analytics-content"></div>
             </section>
 
-            <section class="panel privacy-panel" aria-labelledby="privacy-title">
-                <h3 id="privacy-title">Saved data</h3>
-                <p class="analytics-note">Progress and preferences stay in this browser for this website. Clearing browser site data can remove them.</p>
-                <div class="data-actions">
-                    <button class="button" type="button" data-reset="progress">Reset progress</button>
-                    <button class="button" type="button" data-reset="preferences">Reset preferences</button>
-                    <button class="button" type="button" data-reset="all">Clear all saved data</button>
-                </div>
-                <p id="reset-feedback" class="analytics-note" role="status"></p>
-            </section>
-        </section>
+            <section id="history-view" class="analytics-view" aria-labelledby="history-title" hidden>
+                <header class="panel analytics-header">
+                    <div>
+                        <p class="section-label">Retained rounds</p>
+                        <h2 id="history-title" tabindex="-1">Match history</h2>
+                        <p class="analytics-note">Review your latest 500 completed matches.</p>
+                    </div>
+                    <div class="data-actions" role="group" aria-label="Export data">
+                        <button class="button" id="export-json" type="button">Export JSON</button>
+                        <button class="button" id="export-csv" type="button">Export CSV</button>
+                    </div>
+                    <p class="analytics-note export-note"
+                        >JSON includes lifetime totals and retained matches. CSV includes retained matches.</p
+                    >
+                </header>
 
-        <dialog id="reset-dialog" class="panel reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
-            <h2 id="reset-title"></h2>
-            <p id="reset-description"></p>
-            <form method="dialog" class="data-actions">
-                <button class="button" value="cancel" autofocus>Cancel</button>
-                <button class="button primary" value="confirm" id="confirm-reset"></button>
-            </form>
-        </dialog>
-    </main>
-</body>
+                <section class="panel history-results" aria-labelledby="results-title">
+                    <h3 id="results-title">Completed matches</h3>
+                    <div class="history-filters" role="group" aria-label="Match filters">
+                        <div class="field">
+                            <label for="filter-mode">Mode</label>
+                            <select id="filter-mode"
+                                ><option value="">All modes</option
+                                ><option value="single-player">Single player</option
+                                ><option value="local-two-player">Local two-player</option></select
+                            >
+                        </div>
+                        <div class="field">
+                            <label for="filter-difficulty">Difficulty</label>
+                            <select id="filter-difficulty"
+                                ><option value="">All difficulties</option></select
+                            >
+                        </div>
+                        <div class="field">
+                            <label for="filter-outcome">Outcome</label>
+                            <select id="filter-outcome"
+                                ><option value="">All outcomes</option
+                                ><option value="win">Human wins</option
+                                ><option value="loss">Human losses</option
+                                ><option value="X">Local X wins</option
+                                ><option value="O">Local O wins</option
+                                ><option value="draw">Draws</option
+                                ><option value="timeout">Timeouts</option></select
+                            >
+                        </div>
+                        <div class="field">
+                            <label for="filter-speed">Pace</label>
+                            <select id="filter-speed"
+                                ><option value="">Any pace</option
+                                ><option value="standard">Standard</option
+                                ><option value="speed">Speed mode</option></select
+                            >
+                        </div>
+                        <button class="button" id="reset-filters" type="button">Reset filters</button>
+                    </div>
+                    <p class="analytics-note" id="history-count" role="status"></p>
+                    <ul id="match-list" class="match-list" role="list" aria-label="Matching rounds"></ul>
+                    <p id="history-empty" class="empty-state" hidden></p>
+                    <nav id="history-pages" class="history-pages" aria-label="Match history pages" hidden>
+                        <button class="button" id="history-prev" type="button">Previous</button>
+                        <span id="history-page" class="analytics-note" role="status"></span>
+                        <button class="button" id="history-next" type="button">Next</button>
+                    </nav>
+                </section>
+
+                <section class="panel privacy-panel" aria-labelledby="privacy-title">
+                    <h3 id="privacy-title">Saved data</h3>
+                    <p class="analytics-note"
+                        >Progress and preferences stay in this browser for this website. Clearing browser site
+                        data can remove them.</p
+                    >
+                    <div class="data-actions">
+                        <button class="button" type="button" data-reset="progress">Reset progress</button>
+                        <button class="button" type="button" data-reset="preferences"
+                            >Reset preferences</button
+                        >
+                        <button class="button" type="button" data-reset="all">Clear all saved data</button>
+                    </div>
+                    <p id="reset-feedback" class="analytics-note" role="status"></p>
+                </section>
+            </section>
+
+            <dialog
+                id="reset-dialog"
+                class="panel reset-dialog"
+                aria-labelledby="reset-title"
+                aria-describedby="reset-description"
+            >
+                <h2 id="reset-title"></h2>
+                <p id="reset-description"></p>
+                <form method="dialog" class="data-actions">
+                    <button class="button" value="cancel" autofocus>Cancel</button>
+                    <button class="button primary" value="confirm" id="confirm-reset"></button>
+                </form>
+            </dialog>
+        </main>
+    </body>
 </html>

@@ -44,7 +44,7 @@ function describeRound({result, currentPlayer}, singlePlayer) {
 }
 
 export function createRenderer(document) {
-    const get = id => document.getElementById(id);
+    const get = (id) => document.getElementById(id);
     const board = get('container');
     const cards = Array.from({length: BOARD_SIZE}, (_, index) => get(String(index)));
     const status = get('announce').closest('.round-status');
@@ -72,19 +72,25 @@ export function createRenderer(document) {
     timerProgress.max = TURN_SECONDS;
 
     function bindControls({playHuman, setSinglePlayer, setSpeedMode, setDifficulty, restart, requestHint}) {
-        board.addEventListener('click', event => {
+        board.addEventListener('click', (event) => {
             const card = event.target.closest('.card');
             if (card && card.getAttribute('aria-disabled') !== 'true') playHuman(Number(card.id));
         });
-        board.addEventListener('focusin', event => {
+        board.addEventListener('focusin', (event) => {
             if (!event.target.classList.contains('card')) return;
             cards[focusIndex].tabIndex = -1;
             focusIndex = Number(event.target.id);
             cards[focusIndex].tabIndex = 0;
         });
-        board.addEventListener('keydown', event => {
-            if (!event.target.classList.contains('card') || !Object.hasOwn(arrows, event.key) ||
-                event.altKey || event.ctrlKey || event.metaKey) return;
+        board.addEventListener('keydown', (event) => {
+            if (
+                !event.target.classList.contains('card') ||
+                !Object.hasOwn(arrows, event.key) ||
+                event.altKey ||
+                event.ctrlKey ||
+                event.metaKey
+            )
+                return;
             event.preventDefault();
             const [row, column] = coordinates(Number(event.target.id));
             const [rowStep, columnStep] = arrows[event.key];
@@ -97,7 +103,7 @@ export function createRenderer(document) {
 
         singlePlayerButton.addEventListener('click', () => setSinglePlayer(true));
         localButton.addEventListener('click', () => setSinglePlayer(false));
-        speedCheckbox.addEventListener('change', event => setSpeedMode(event.target.checked));
+        speedCheckbox.addEventListener('change', (event) => setSpeedMode(event.target.checked));
         difficulty.addEventListener('change', () => setDifficulty(readDifficulty()));
         get('restart').addEventListener('click', () => restart());
         hintButton.addEventListener('click', () => {
@@ -112,7 +118,7 @@ export function createRenderer(document) {
         const {result, currentPlayer} = state;
         const thinking = !result && singlePlayer && currentPlayer === 'O';
         const winningCells = result?.winningCells ?? [];
-        const cleared = state.board.every(mark => mark === EMPTY_CELL);
+        const cleared = state.board.every((mark) => mark === EMPTY_CELL);
         if (!cleared) board.classList.remove('is-cleared');
         else if (board.querySelector('.pop')) board.classList.add('is-cleared');
 
@@ -125,7 +131,10 @@ export function createRenderer(document) {
             card.classList.toggle('O', mark === 'O');
             card.classList.toggle('pop', !empty);
             card.classList.toggle('winning-card', winning);
-            card.setAttribute('aria-label', `${positionName(index)}, ${empty ? 'empty' : mark}${winning ? ', winning cell' : ''}`);
+            card.setAttribute(
+                'aria-label',
+                `${positionName(index)}, ${empty ? 'empty' : mark}${winning ? ', winning cell' : ''}`
+            );
             card.setAttribute('aria-disabled', String(!empty || Boolean(result) || thinking));
         });
 
@@ -142,9 +151,14 @@ export function createRenderer(document) {
         renderScoreboard(state);
 
         hintButton.setAttribute('aria-disabled', String(Boolean(result) || thinking));
-        setText(hintNote, result ? 'Start a new round to use a hint.' : thinking
-            ? 'Hints are available on your turn.'
-            : 'Get a suggestion for your next move.');
+        setText(
+            hintNote,
+            result
+                ? 'Start a new round to use a hint.'
+                : thinking
+                  ? 'Hints are available on your turn.'
+                  : 'Get a suggestion for your next move.'
+        );
 
         timerDisplay.dataset.phase = result?.reason ?? (thinking ? 'paused' : 'running');
         updateTimerPresentation();
@@ -235,5 +249,17 @@ export function createRenderer(document) {
         return Number.parseFloat(difficulty.value);
     }
 
-    return {bindControls, render, renderScoreboard, renderMode, renderSpeedMode, renderCountdown, renderTimerReady, renderDifficulty, clearHints, showHint, readDifficulty};
+    return {
+        bindControls,
+        render,
+        renderScoreboard,
+        renderMode,
+        renderSpeedMode,
+        renderCountdown,
+        renderTimerReady,
+        renderDifficulty,
+        clearHints,
+        showHint,
+        readDifficulty
+    };
 }

@@ -8,7 +8,8 @@ function createClock() {
     const timeouts = new Map();
     const intervals = new Map();
     return {
-        timeouts, intervals,
+        timeouts,
+        intervals,
         setTimeout(callback, delay) {
             const handle = Symbol();
             timeouts.set(handle, {callback, delay});
@@ -33,7 +34,7 @@ function createClock() {
     };
 }
 
-function createController() {
+function createController({onCompleted, renderer: renderOverrides} = {}) {
     const game = createGameEngine();
     const clock = createClock();
     const countdown = [];
@@ -48,10 +49,15 @@ function createController() {
             renderMode: noop,
             renderSpeedMode: noop,
             readDifficulty: () => 1,
-            renderCountdown: seconds => countdown.push(seconds)
+            renderCountdown: (seconds) => countdown.push(seconds),
+            ...renderOverrides
         },
         audio: {activate: noop, play: noop},
-        dialogue: {setVisible: noop, speak: noop}
+        dialogue: {setVisible: noop, speak: noop},
+        now: () => Date.UTC(2026, 0, 1),
+        monotonic: () => 100,
+        newId: () => 'controller-test',
+        onCompleted
     });
     return {controller, game, clock, countdown};
 }
@@ -61,7 +67,7 @@ test('a replaced interval cannot tick or expire the new countdown', () => {
     const timer = createTimerManager(clock);
     const ticks = [];
     let expirations = 0;
-    const onTick = seconds => ticks.push(seconds);
+    const onTick = (seconds) => ticks.push(seconds);
     const onExpire = () => expirations++;
     timer.start(5, onTick, onExpire);
     const [old] = clock.intervals.values();
@@ -140,4 +146,58 @@ test('speed mode times human turns and cancels stale countdowns on every transit
     restarted.callback();
     assert.equal(countdown.at(-1), 5);
     assert.equal(game.getState().result, null);
+});
+
+test('restored speed mode stays idle and timeout clears an active hint exactly once', () => {
+    const matches = [];
+    let ready = 0;
+    let hint;
+    const {controller, game, clock} = createController({
+        onCompleted: (match) => matches.push(match),
+        renderer: {
+            renderTimerReady: () => {
+                ready++;
+            },
+            clearHints: () => {
+                hint = undefined;
+            },
+            showHint: (index) => {
+                hint = index;
+            }
+        }
+    });
+    controller.restoreSettings({mode: 'local-two-player', speedMode: true});
+    assert.equal(ready, 1);
+    assert.equal(clock.intervals.size, 0);
+    controller.playHuman(0);
+    controller.requestHint();
+    assert.equal(game.getState().board[hint], 'E');
+    const [interval] = clock.intervals.values();
+    for (let i = 0; i < 6; i++) interval.callback();
+    controller.playHuman(8);
+    controller.requestHint();
+    assert.equal(hint, undefined);
+    assert.equal(matches.length, 1);
+    assert.deepEqual([matches[0].reason, matches[0].winner, matches[0].moveCount], ['timeout', 'X', 1]);
+});
+
+test('rejected completion does not render a stale winning round', () => {
+    const boards = [];
+    const matches = [];
+    const {controller} = createController({
+        onCompleted: (match) => {
+            matches.push(match);
+            return false;
+        },
+        renderer: {render: (state) => boards.push(state)}
+    });
+    for (const move of [0, 3, 1, 4, 2, 5]) controller.playHuman(move);
+    assert.equal(boards.length, 4);
+    assert.ok(boards.every((state) => !state.result));
+    assert.equal(matches.length, 1);
+    assert.equal(matches[0].winner, 'X');
+    controller.restart();
+    controller.restart();
+    assert.equal(boards.at(-1).board.join(''), 'EEEEEEEEE');
+    assert.equal(matches.length, 1);
 });

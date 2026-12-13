@@ -4,7 +4,7 @@ from playwright.sync_api import expect
 
 from test_game import GameBrowserCase
 
-KEY = "kartheek06hue/TicTacToe:saved-game"
+from browser_data import KEY, seed_data
 
 
 class PersistenceTest(GameBrowserCase):
@@ -15,16 +15,7 @@ class PersistenceTest(GameBrowserCase):
         return self.page.evaluate("(key) => JSON.parse(localStorage.getItem(key))", KEY)
 
     def seed(self, size):
-        self.page.evaluate("""async ([key, size]) => {
-            const {matchFixture} = await import('./tests/fixtures/matches.js');
-            const {createAggregate} = await import('./src/core/statisticsEngine.js');
-            const {DEFAULT_PREFERENCES} = await import('./src/config.js');
-            const matches = Array.from({length: size}, (_, i) => matchFixture(i, {
-                outcome: ['X', 'O', 'draw', 'timeout'][i % 4], time: Date.UTC(2025, 11, 31) + i * 1000
-            }));
-            localStorage.setItem(key, JSON.stringify({schemaVersion: 1, preferences: DEFAULT_PREFERENCES,
-                archivedStatistics: createAggregate(), recentMatches: matches, persistenceMetadata: {progressId: 'initial'}}));
-        }""", [KEY, size])
+        seed_data(self.page, size)
         self.page.reload()
 
     def reset(self, scope, cancel=False):

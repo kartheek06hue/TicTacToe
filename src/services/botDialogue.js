@@ -1,11 +1,11 @@
 const lines = {
-    start: ["Let's see what you've got!", "Prepared to lose?", "Good luck, human!"],
-    move: ["Bold choice...", "Interesting strategy.", "I saw that coming.", "Is that your best move?"],
-    block: ["Nice try!", "Not on my watch!", "Blocked!"],
-    win: ["Calculated victory!", "Human error detected.", "Better luck next time!"],
-    lose: ["Impossible... A glitch in my matrix!", "You got lucky!", "Rematch immediately!"],
-    tie: ["A tie? Impressive defense.", "Equally matched... for now.", "Neither of us wins!"],
-    hint: ["Need a hint? Fine, take a look!"]
+    start: ["Let's see what you've got!", 'Prepared to lose?', 'Good luck, human!'],
+    move: ['Bold choice...', 'Interesting strategy.', 'I saw that coming.', 'Is that your best move?'],
+    block: ['Nice try!', 'Not on my watch!', 'Blocked!'],
+    win: ['Calculated victory!', 'Human error detected.', 'Better luck next time!'],
+    lose: ['Impossible... A glitch in my matrix!', 'You got lucky!', 'Rematch immediately!'],
+    tie: ['A tie? Impressive defense.', 'Equally matched... for now.', 'Neither of us wins!'],
+    hint: ['Need a hint? Fine, take a look!']
 };
 
 export function createBotDialogue(element, panel) {
