@@ -1,4 +1,5 @@
 import functools
+import json
 import os
 import threading
 import unittest
@@ -8,6 +9,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from playwright.sync_api import sync_playwright
+
+
+from browser_runner import engine, launch_browser
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -29,26 +33,28 @@ class GameBrowserCase(unittest.TestCase):
         cls.url = f"http://127.0.0.1:{server.server_port}/TicTacToe/"
 
         playwright = cls.enterClassContext(sync_playwright())
-        cls.browser = playwright.chromium.launch(
-            executable_path=os.environ.get("CHROMIUM_PATH", "/usr/bin/chromium")
-        )
+        cls.engine = engine()
+        cls.browser = launch_browser(playwright)
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
         context = self.browser.new_context()
         self.addCleanup(context.close)
-        self.page = context.new_page()
         self.errors = []
-        self.page.on("pageerror", lambda error: self.errors.append(error))
+        self.console_errors = []
+        self.requests = set()
+        self.failed_assets = []
+        context.on("page", self.monitor_page)
+        self.page = context.new_page()
+        artifact_directory = os.environ.get("QA_BROWSER_ARTIFACTS")
+        if artifact_directory:
+            context.tracing.start(screenshots=True, snapshots=True)
+            self.addCleanup(self.save_failure_artifacts, context, Path(artifact_directory))
         self.addCleanup(lambda: self.assertEqual(self.errors, []))
+        self.addCleanup(lambda: self.assertEqual(self.failed_assets, []))
         start = datetime(2026, 1, 1, tzinfo=timezone.utc)
         self.page.clock.install(time=start)
         self.page.clock.pause_at(start + timedelta(seconds=1))
-        self.requests = set()
-        self.failed_assets = []
-        self.page.on("response", self.record_asset_response)
-        self.page.on("requestfailed", self.record_asset_failure)
-        self.addCleanup(lambda: self.assertEqual(self.failed_assets, []))
         self.page.add_init_script("""(() => {
             const controls = new Set(['container', 'btn-1p', 'btn-2p', 'restart', 'hint-btn',
                 'speed-checkbox', 'theme-select']);
@@ -93,6 +99,37 @@ class GameBrowserCase(unittest.TestCase):
             };
             window.testTimers = () => ({intervals: [...intervals], timeouts: [...timeouts]});
         }""")
+
+    def monitor_page(self, page):
+        page.on("pageerror", lambda error: self.errors.append(str(error)))
+        page.on("console", lambda message: self.console_errors.append(message.text)
+                if message.type == "error" else None)
+        page.on("response", self.record_asset_response)
+        page.on("requestfailed", self.record_asset_failure)
+
+    def save_failure_artifacts(self, context, directory):
+        result = self._outcome.result
+        failed = any(
+            getattr(test, "test_case", test) is self
+            for test, _ in (*result.failures, *result.errors)
+        )
+        if not failed:
+            context.tracing.stop()
+            return
+        target = directory / "failures" / self.id()
+        target.mkdir(parents=True, exist_ok=True)
+        diagnostics = {"pageErrors": self.errors, "consoleErrors": self.console_errors,
+                       "failedAssets": self.failed_assets}
+        try:
+            self.page.screenshot(path=target / "page.png", animations="disabled", timeout=5000)
+        except Exception as error:
+            diagnostics["screenshotError"] = str(error)
+        try:
+            context.tracing.stop(path=target / "trace.zip")
+        except Exception as error:
+            diagnostics["traceError"] = str(error)
+        (target / "diagnostics.json").write_text(json.dumps(diagnostics, indent=2) + "\n",
+                                                 encoding="utf-8")
 
     def record_asset_response(self, response):
         if response.url.startswith(self.url):

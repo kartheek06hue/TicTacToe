@@ -341,7 +341,10 @@ class PremiumUITest(GameBrowserCase):
                     expect(self.page.locator(".card.O")).to_have_count(1)
 
     def test_mobile_touch_and_landscape_scroll(self):
-        context = self.browser.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True)
+        # Firefox supports touch emulation, but Playwright cannot enable its mobile viewport mode.
+        context = self.browser.new_context(
+            viewport={"width": 844, "height": 390}, is_mobile=self.engine != "firefox", has_touch=True
+        )
         self.addCleanup(context.close)
         page = context.new_page()
         errors = []

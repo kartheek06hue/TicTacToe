@@ -4,12 +4,16 @@
     "type": "module",
     "scripts": {
         "test": "node --test tests/*.test.js",
-        "test:browser": "python3 -B -m unittest discover -s tests -v",
+        "test:browser": "python3 -B tests/browser_runner.py",
         "benchmark": "node tests/benchmark-ai.js",
         "test:coverage": "c8 node --test tests/*.test.js",
         "lint": "eslint . --max-warnings 0",
         "format": "prettier --write .",
-        "format:check": "prettier --check ."
+        "format:check": "prettier --check .",
+        "test:browser:chromium": "python3 -B tests/browser_runner.py chromium",
+        "test:browser:firefox": "python3 -B tests/browser_runner.py firefox",
+        "test:browser:webkit": "python3 -B tests/browser_runner.py webkit",
+        "test:a11y": "python3 -B tests/browser_runner.py --suite=a11y"
     },
     "engines": {
         "node": "24.x"
