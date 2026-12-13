@@ -1,0 +1,2034 @@
+{
+  "axe": {
+    "glass statistics": {
+      "violations": [],
+      "incomplete": [
+        [
+          "color-contrast",
+          [
+            [
+              "#statistics-view > .analytics-header > div:nth-child(1) > .section-label"
+            ],
+            [
+              "#statistics-title"
+            ],
+            [
+              "label[for=\"statistics-mode\"]"
+            ],
+            [
+              ".analytics-pair:nth-child(2) > .analytics-panel:nth-child(1) > h3"
+            ],
+            [
+              ".analytics-pair:nth-child(2) > .analytics-panel:nth-child(1) > .analytics-note"
+            ],
+            [
+              ".legend-label.outcome-win"
+            ],
+            [
+              ".outcome-legend > div:nth-child(1) > dd"
+            ],
+            [
+              ".legend-label.outcome-loss"
+            ],
+            [
+              ".outcome-legend > div:nth-child(2) > dd"
+            ],
+            [
+              ".legend-label.outcome-draw"
+            ],
+            [
+              ".outcome-legend > div:nth-child(3) > dd"
+            ],
+            [
+              ".analytics-pair:nth-child(2) > .analytics-panel:nth-child(2) > h3"
+            ],
+            [
+              ".analytics-pair:nth-child(2) > .analytics-panel:nth-child(2) > .analytics-note"
+            ],
+            [
+              ".comparison-pair > .analytics-panel:nth-child(1) > h3"
+            ],
+            [
+              ".comparison-pair > .analytics-panel:nth-child(1) > .analytics-note"
+            ],
+            [
+              ".analytics-panel:nth-child(1) > .performance-list > .performance-row:nth-child(1) > .performance-name > strong"
+            ],
+            [
+              ".analytics-panel:nth-child(1) > .performance-list > .performance-row:nth-child(1) > .performance-name > .analytics-note"
+            ],
+            [
+              ".analytics-panel:nth-child(1) > .performance-list > .performance-row:nth-child(1) > .performance-rate"
+            ],
+            [
+              ".analytics-panel:nth-child(1) > .performance-list > .performance-row:nth-child(1) > .performance-counts.analytics-note"
+            ],
+            [
+              ".analytics-panel:nth-child(1) > .performance-list > .performance-row:nth-child(2) > .performance-name > strong"
+            ],
+            [
+              ".analytics-panel:nth-child(1) > .performance-list > .performance-row:nth-child(2) > .performance-name > .analytics-note"
+            ],
+            [
+              ".analytics-panel:nth-child(1) > .performance-list > .performance-row:nth-child(2) > .performance-rate"
+            ],
+            [
+              ".analytics-panel:nth-child(1) > .performance-list > .performance-row:nth-child(2) > .performance-counts.analytics-note"
+            ],
+            [
+              ".performance-row:nth-child(3) > .performance-name > strong"
+            ],
+            [
+              ".performance-row:nth-child(3) > .performance-name > .analytics-note"
+            ],
+            [
+              ".performance-row:nth-child(3) > .performance-rate"
+            ],
+            [
+              ".performance-row:nth-child(3) > .performance-counts.analytics-note"
+            ],
+            [
+              ".performance-row:nth-child(4) > .performance-name > strong"
+            ],
+            [
+              ".performance-row:nth-child(4) > .performance-name > .analytics-note"
+            ],
+            [
+              ".performance-row:nth-child(4) > .performance-rate"
+            ],
+            [
+              ".performance-row:nth-child(4) > .performance-counts.analytics-note"
+            ],
+            [
+              ".performance-row:nth-child(5) > .performance-name > strong"
+            ],
+            [
+              ".performance-row:nth-child(5) > .performance-name > .analytics-note"
+            ],
+            [
+              ".performance-row:nth-child(5) > .performance-rate"
+            ],
+            [
+              ".performance-row:nth-child(5) > .performance-counts.analytics-note"
+            ],
+            [
+              ".performance-row:nth-child(6) > .performance-name > strong"
+            ],
+            [
+              ".performance-row:nth-child(6) > .performance-name > .analytics-note"
+            ],
+            [
+              ".performance-row:nth-child(6) > .performance-rate"
+            ],
+            [
+              ".performance-row:nth-child(6) > .performance-counts.analytics-note"
+            ],
+            [
+              ".performance-row:nth-child(7) > .performance-name > strong"
+            ],
+            [
+              ".performance-row:nth-child(7) > .performance-name > .analytics-note"
+            ],
+            [
+              ".performance-row:nth-child(7) > .performance-rate"
+            ],
+            [
+              ".performance-row:nth-child(7) > .performance-counts.analytics-note"
+            ],
+            [
+              ".comparison-pair > .analytics-panel:nth-child(2) > h3"
+            ],
+            [
+              ".comparison-pair > .analytics-panel:nth-child(2) > .analytics-note"
+            ],
+            [
+              ".analytics-panel:nth-child(2) > .performance-list > .performance-row:nth-child(1) > .performance-name > strong"
+            ],
+            [
+              ".analytics-panel:nth-child(2) > .performance-list > .performance-row:nth-child(1) > .performance-name > .analytics-note"
+            ],
+            [
+              ".analytics-panel:nth-child(2) > .performance-list > .performance-row:nth-child(1) > .performance-rate"
+            ],
+            [
+              ".analytics-panel:nth-child(2) > .performance-list > .performance-row:nth-child(1) > .performance-counts.analytics-note"
+            ],
+            [
+              ".analytics-panel:nth-child(2) > .performance-list > .performance-row:nth-child(2) > .performance-name > strong"
+            ],
+            [
+              ".analytics-panel:nth-child(2) > .performance-list > .performance-row:nth-child(2) > .performance-name > .analytics-note"
+            ],
+            [
+              ".analytics-panel:nth-child(2) > .performance-list > .performance-row:nth-child(2) > .performance-rate"
+            ],
+            [
+              ".analytics-panel:nth-child(2) > .performance-list > .performance-row:nth-child(2) > .performance-counts.analytics-note"
+            ],
+            [
+              ".analytics-pair:nth-child(4) > .analytics-panel:nth-child(1) > h3"
+            ],
+            [
+              ".analytics-pair:nth-child(4) > .analytics-panel:nth-child(1) > .analytics-note:nth-child(2)"
+            ],
+            [
+              ".analytics-panel:nth-child(1) > .analytics-note:nth-child(4)"
+            ],
+            [
+              ".activity-list > li:nth-child(1) > strong"
+            ],
+            [
+              "li:nth-child(1) > .analytics-note:nth-child(2)"
+            ],
+            [
+              "time[datetime=\"2026-12-13T07:54:48.989Z\"]"
+            ],
+            [
+              ".activity-list > li:nth-child(2) > strong"
+            ],
+            [
+              "li:nth-child(2) > .analytics-note:nth-child(2)"
+            ],
+            [
+              "time[datetime=\"2026-12-13T04:49:37.978Z\"]"
+            ],
+            [
+              ".activity-list > li:nth-child(3) > strong"
+            ],
+            [
+              "li:nth-child(3) > .analytics-note:nth-child(2)"
+            ],
+            [
+              "time[datetime=\"2026-12-13T01:44:26.967Z\"]"
+            ],
+            [
+              ".analytics-pair:nth-child(4) > .analytics-panel:nth-child(2) > h3"
+            ],
+            [
+              ".analytics-pair:nth-child(4) > .analytics-panel:nth-child(2) > .analytics-note"
+            ],
+            [
+              ".daily-chart > li:nth-child(1) > strong"
+            ],
+            [
+              ".daily-chart > li:nth-child(1) > span[aria-hidden=\"true\"]"
+            ],
+            [
+              ".daily-chart > li:nth-child(2) > strong"
+            ],
+            [
+              ".daily-chart > li:nth-child(2) > span[aria-hidden=\"true\"]"
+            ],
+            [
+              ".daily-chart > li:nth-child(3) > strong"
+            ],
+            [
+              ".daily-chart > li:nth-child(3) > span[aria-hidden=\"true\"]"
+            ],
+            [
+              "li:nth-child(4) > strong"
+            ],
+            [
+              ".daily-chart > li:nth-child(4) > span[aria-hidden=\"true\"]"
+            ],
+            [
+              "li:nth-child(5) > strong"
+            ],
+            [
+              ".daily-chart > li:nth-child(5) > span[aria-hidden=\"true\"]"
+            ],
+            [
+              "li:nth-child(6) > strong"
+            ],
+            [
+              ".daily-chart > li:nth-child(6) > span[aria-hidden=\"true\"]"
+            ],
+            [
+              "li:nth-child(7) > strong"
+            ],
+            [
+              ".daily-chart > li:nth-child(7) > span[aria-hidden=\"true\"]"
+            ],
+            [
+              "#statistics-content > .analytics-panel > h3"
+            ],
+            [
+              "#statistics-content > .analytics-panel > .analytics-note"
+            ]
+          ]
+        ]
+      ],
+      "checked": 28
+    },
+    "glass history": {
+      "violations": [],
+      "incomplete": [
+        [
+          "color-contrast",
+          [
+            [
+              "#history-view > .analytics-header > div:nth-child(1) > .section-label"
+            ],
+            [
+              "#history-title"
+            ],
+            [
+              "div:nth-child(1) > p:nth-child(3)"
+            ],
+            [
+              ".export-note"
+            ],
+            [
+              "#results-title"
+            ],
+            [
+              "label[for=\"filter-mode\"]"
+            ],
+            [
+              "label[for=\"filter-difficulty\"]"
+            ],
+            [
+              "label[for=\"filter-outcome\"]"
+            ],
+            [
+              "label[for=\"filter-speed\"]"
+            ],
+            [
+              "#history-count"
+            ],
+            [
+              "#history-page"
+            ],
+            [
+              "#privacy-title"
+            ],
+            [
+              ".privacy-panel > p:nth-child(2)"
+            ]
+          ]
+        ]
+      ],
+      "checked": 28
+    },
+    "glass reset dialog": {
+      "violations": [],
+      "incomplete": [
+        [
+          "color-contrast",
+          [
+            [
+              "#reset-title"
+            ],
+            [
+              "#reset-description"
+            ]
+          ]
+        ]
+      ],
+      "checked": 13
+    },
+    "cyberpunk statistics": {
+      "violations": [],
+      "incomplete": [],
+      "checked": 28
+    },
+    "cyberpunk history": {
+      "violations": [],
+      "incomplete": [],
+      "checked": 28
+    },
+    "cyberpunk reset dialog": {
+      "violations": [],
+      "incomplete": [],
+      "checked": 13
+    },
+    "arcade statistics": {
+      "violations": [],
+      "incomplete": [],
+      "checked": 28
+    },
+    "arcade history": {
+      "violations": [],
+      "incomplete": [],
+      "checked": 28
+    },
+    "arcade reset dialog": {
+      "violations": [],
+      "incomplete": [],
+      "checked": 13
+    },
+    "minimal statistics": {
+      "violations": [],
+      "incomplete": [],
+      "checked": 28
+    },
+    "minimal history": {
+      "violations": [],
+      "incomplete": [],
+      "checked": 28
+    },
+    "minimal reset dialog": {
+      "violations": [],
+      "incomplete": [],
+      "checked": 13
+    }
+  },
+  "layout": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "play",
+      "theme": "glass",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "statistics",
+      "theme": "glass",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "history",
+      "theme": "glass",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "reset dialog",
+      "theme": "glass",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "play",
+      "theme": "glass",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "statistics",
+      "theme": "glass",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "history",
+      "theme": "glass",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "reset dialog",
+      "theme": "glass",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "play",
+      "theme": "glass",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "statistics",
+      "theme": "glass",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "history",
+      "theme": "glass",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "reset dialog",
+      "theme": "glass",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "play",
+      "theme": "glass",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "statistics",
+      "theme": "glass",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "history",
+      "theme": "glass",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "reset dialog",
+      "theme": "glass",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "play",
+      "theme": "glass",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "statistics",
+      "theme": "glass",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "history",
+      "theme": "glass",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "reset dialog",
+      "theme": "glass",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "play",
+      "theme": "glass",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "statistics",
+      "theme": "glass",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "history",
+      "theme": "glass",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "reset dialog",
+      "theme": "glass",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "play",
+      "theme": "glass",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "statistics",
+      "theme": "glass",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "history",
+      "theme": "glass",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "reset dialog",
+      "theme": "glass",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "play",
+      "theme": "glass",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "statistics",
+      "theme": "glass",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "history",
+      "theme": "glass",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "reset dialog",
+      "theme": "glass",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "play",
+      "theme": "cyberpunk",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "statistics",
+      "theme": "cyberpunk",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "history",
+      "theme": "cyberpunk",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "reset dialog",
+      "theme": "cyberpunk",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "play",
+      "theme": "cyberpunk",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "statistics",
+      "theme": "cyberpunk",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "history",
+      "theme": "cyberpunk",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "reset dialog",
+      "theme": "cyberpunk",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "play",
+      "theme": "cyberpunk",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "statistics",
+      "theme": "cyberpunk",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "history",
+      "theme": "cyberpunk",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "reset dialog",
+      "theme": "cyberpunk",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "play",
+      "theme": "cyberpunk",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "statistics",
+      "theme": "cyberpunk",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "history",
+      "theme": "cyberpunk",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "reset dialog",
+      "theme": "cyberpunk",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "play",
+      "theme": "cyberpunk",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "statistics",
+      "theme": "cyberpunk",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "history",
+      "theme": "cyberpunk",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "reset dialog",
+      "theme": "cyberpunk",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "play",
+      "theme": "cyberpunk",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "statistics",
+      "theme": "cyberpunk",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "history",
+      "theme": "cyberpunk",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "reset dialog",
+      "theme": "cyberpunk",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "play",
+      "theme": "cyberpunk",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "statistics",
+      "theme": "cyberpunk",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "history",
+      "theme": "cyberpunk",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "reset dialog",
+      "theme": "cyberpunk",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "play",
+      "theme": "cyberpunk",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "statistics",
+      "theme": "cyberpunk",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "history",
+      "theme": "cyberpunk",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "reset dialog",
+      "theme": "cyberpunk",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "play",
+      "theme": "arcade",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "statistics",
+      "theme": "arcade",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "history",
+      "theme": "arcade",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "reset dialog",
+      "theme": "arcade",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "play",
+      "theme": "arcade",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "statistics",
+      "theme": "arcade",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "history",
+      "theme": "arcade",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "reset dialog",
+      "theme": "arcade",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "play",
+      "theme": "arcade",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "statistics",
+      "theme": "arcade",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "history",
+      "theme": "arcade",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "reset dialog",
+      "theme": "arcade",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "play",
+      "theme": "arcade",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "statistics",
+      "theme": "arcade",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "history",
+      "theme": "arcade",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "reset dialog",
+      "theme": "arcade",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "play",
+      "theme": "arcade",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "statistics",
+      "theme": "arcade",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "history",
+      "theme": "arcade",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "reset dialog",
+      "theme": "arcade",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "play",
+      "theme": "arcade",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "statistics",
+      "theme": "arcade",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "history",
+      "theme": "arcade",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "reset dialog",
+      "theme": "arcade",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "play",
+      "theme": "arcade",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "statistics",
+      "theme": "arcade",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "history",
+      "theme": "arcade",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "reset dialog",
+      "theme": "arcade",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "play",
+      "theme": "arcade",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "statistics",
+      "theme": "arcade",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "history",
+      "theme": "arcade",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "reset dialog",
+      "theme": "arcade",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "play",
+      "theme": "minimal",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "statistics",
+      "theme": "minimal",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "history",
+      "theme": "minimal",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "reset dialog",
+      "theme": "minimal",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "play",
+      "theme": "minimal",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "statistics",
+      "theme": "minimal",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "history",
+      "theme": "minimal",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "view": "reset dialog",
+      "theme": "minimal",
+      "scroll": 360,
+      "width": 360,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "play",
+      "theme": "minimal",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "statistics",
+      "theme": "minimal",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "history",
+      "theme": "minimal",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "reset dialog",
+      "theme": "minimal",
+      "scroll": 390,
+      "width": 390,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "play",
+      "theme": "minimal",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "statistics",
+      "theme": "minimal",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "history",
+      "theme": "minimal",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 768,
+        "height": 1024
+      },
+      "view": "reset dialog",
+      "theme": "minimal",
+      "scroll": 768,
+      "width": 768,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "play",
+      "theme": "minimal",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "statistics",
+      "theme": "minimal",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "history",
+      "theme": "minimal",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "view": "reset dialog",
+      "theme": "minimal",
+      "scroll": 844,
+      "width": 844,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "play",
+      "theme": "minimal",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "statistics",
+      "theme": "minimal",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "history",
+      "theme": "minimal",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "reset dialog",
+      "theme": "minimal",
+      "scroll": 1280,
+      "width": 1280,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "play",
+      "theme": "minimal",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "statistics",
+      "theme": "minimal",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "history",
+      "theme": "minimal",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "reset dialog",
+      "theme": "minimal",
+      "scroll": 1440,
+      "width": 1440,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "play",
+      "theme": "minimal",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "statistics",
+      "theme": "minimal",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "history",
+      "theme": "minimal",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "view": "reset dialog",
+      "theme": "minimal",
+      "scroll": 1920,
+      "width": 1920,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "play 500 records and large totals",
+      "theme": "glass",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "statistics 500 records and large totals",
+      "theme": "glass",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "view": "history 500 records and large totals",
+      "theme": "glass",
+      "scroll": 320,
+      "width": 320,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "play 200% equivalent reflow",
+      "theme": "glass",
+      "scroll": 720,
+      "width": 720,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "statistics 200% equivalent reflow",
+      "theme": "glass",
+      "scroll": 720,
+      "width": 720,
+      "too_small": [],
+      "clipped": []
+    },
+    {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "view": "history 200% equivalent reflow",
+      "theme": "glass",
+      "scroll": 720,
+      "width": 720,
+      "too_small": [],
+      "clipped": []
+    }
+  ],
+  "contrast": {
+    "glass": {
+      "text/surface": 15.26,
+      "muted/surface": 9.05,
+      "muted/inset": 9.76,
+      "accent/inset": 9.26,
+      "accent/tile": 7.68,
+      "focus/surface": 13.01,
+      "control-line/tile": 3.8,
+      "text/glass-over-high": 15.15,
+      "text/glass-over-low": 15.46,
+      "muted/glass-over-high": 8.98,
+      "muted/glass-over-low": 9.17,
+      "accent/glass-over-high": 8.52,
+      "accent/glass-over-low": 8.69,
+      "focus/glass-over-high": 12.91,
+      "focus/glass-over-low": 13.18
+    },
+    "cyberpunk": {
+      "text/surface": 16.26,
+      "muted/surface": 9.65,
+      "muted/inset": 10.11,
+      "accent/inset": 14.55,
+      "accent/tile": 12.47,
+      "focus/surface": 13.57,
+      "control-line/tile": 3.9
+    },
+    "arcade": {
+      "text/surface": 14.27,
+      "muted/surface": 10.19,
+      "muted/inset": 11.38,
+      "accent/inset": 13.62,
+      "accent/tile": 10.42,
+      "focus/surface": 14.01,
+      "control-line/tile": 4.55
+    },
+    "minimal": {
+      "text/surface": 15.9,
+      "muted/surface": 7.55,
+      "muted/inset": 6.73,
+      "accent/inset": 7.19,
+      "accent/tile": 7.85,
+      "focus/surface": 8.97,
+      "control-line/tile": 3.55
+    }
+  },
+  "runtime_errors": [],
+  "asset_failures": []
+}

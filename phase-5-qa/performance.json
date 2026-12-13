@@ -1,0 +1,450 @@
+{
+  "phase4-0": {
+    "medians": {
+      "requests": 13,
+      "initMs": 401,
+      "moveMs": 1.6844,
+      "finalMoveMs": 1.2
+    },
+    "samples": [
+      {
+        "requests": 13,
+        "initMs": 401,
+        "moveMs": 6.8222222222273965,
+        "finalMoveMs": 1.1000000000931323
+      },
+      {
+        "requests": 13,
+        "initMs": 324.89999999990687,
+        "moveMs": 1.6844444444403053,
+        "finalMoveMs": 1.1999999999534339
+      },
+      {
+        "requests": 13,
+        "initMs": 361.70000000018626,
+        "moveMs": 2.099999999968956,
+        "finalMoveMs": 1.2000000001862645
+      },
+      {
+        "requests": 13,
+        "initMs": 456.60000000009313,
+        "moveMs": 0.7711111111204243,
+        "finalMoveMs": 14.300000000046566
+      },
+      {
+        "requests": 13,
+        "initMs": 395.30000000004657,
+        "moveMs": 1.3333333333436814,
+        "finalMoveMs": 1.0999999998603016
+      },
+      {
+        "requests": 13,
+        "initMs": 471.69999999995343,
+        "moveMs": 2.088888888883715,
+        "finalMoveMs": 0.7999999998137355
+      },
+      {
+        "requests": 13,
+        "initMs": 753.0999999998603,
+        "moveMs": 1.6177777777736386,
+        "finalMoveMs": 4.5
+      }
+    ]
+  },
+  "phase5-0": {
+    "medians": {
+      "requests": 20,
+      "initMs": 332.6,
+      "moveMs": 0.56,
+      "finalMoveMs": 8.5,
+      "serializeAndSetMs": 0.3,
+      "setMs": 0.1,
+      "bytes": 1086,
+      "statsMs": 0.046,
+      "dashboardMs": 42.8
+    },
+    "samples": [
+      {
+        "requests": 20,
+        "initMs": 311.10000000009313,
+        "moveMs": 0.937777777776743,
+        "finalMoveMs": 3.7999999998137355,
+        "serializeAndSetMs": 0.19999999995343387,
+        "setMs": 0,
+        "bytes": 1086,
+        "begin": 629.5,
+        "statsMs": 0.040750000000116415,
+        "dashboardMs": 55.89999999990687
+      },
+      {
+        "requests": 20,
+        "initMs": 250.9000000001397,
+        "moveMs": 0.5599999999937911,
+        "finalMoveMs": 26.0999999998603,
+        "serializeAndSetMs": 22.800000000046566,
+        "setMs": 22.700000000186265,
+        "bytes": 1086,
+        "begin": 469.10000000009313,
+        "statsMs": 0.06450000000011641,
+        "dashboardMs": 42.800000000046566
+      },
+      {
+        "requests": 20,
+        "initMs": 360.5,
+        "moveMs": 0.413333333350925,
+        "finalMoveMs": 7.5,
+        "serializeAndSetMs": 0.19999999995343387,
+        "setMs": 0.09999999986030161,
+        "bytes": 1086,
+        "begin": 561.3999999999069,
+        "statsMs": 0.048250000000116415,
+        "dashboardMs": 30.399999999906868
+      },
+      {
+        "requests": 20,
+        "initMs": 463.69999999995343,
+        "moveMs": 1.0911111110924847,
+        "finalMoveMs": 6.699999999953434,
+        "serializeAndSetMs": 0.5,
+        "setMs": 0.30000000004656613,
+        "bytes": 1086,
+        "begin": 673,
+        "statsMs": 0.04599999999976717,
+        "dashboardMs": 59.4000000001397
+      },
+      {
+        "requests": 20,
+        "initMs": 303.80000000004657,
+        "moveMs": 0.8155555555648688,
+        "finalMoveMs": 8.5,
+        "serializeAndSetMs": 0.30000000004656613,
+        "setMs": 0,
+        "bytes": 1086,
+        "begin": 571.9000000001397,
+        "statsMs": 0.05649999999965075,
+        "dashboardMs": 67.20000000018626
+      },
+      {
+        "requests": 20,
+        "initMs": 440.80000000004657,
+        "moveMs": 0.4666666666821887,
+        "finalMoveMs": 10.100000000093132,
+        "serializeAndSetMs": 0.5,
+        "setMs": 0.10000000009313226,
+        "bytes": 1086,
+        "begin": 652.1999999999534,
+        "statsMs": 0.036749999999883584,
+        "dashboardMs": 15.5
+      },
+      {
+        "requests": 20,
+        "initMs": 332.60000000009313,
+        "moveMs": 0.4533333333364377,
+        "finalMoveMs": 9.899999999906868,
+        "serializeAndSetMs": 0.19999999995343387,
+        "setMs": 0.09999999986030161,
+        "bytes": 1086,
+        "begin": 525.6000000000931,
+        "statsMs": 0.04299999999988358,
+        "dashboardMs": 28.899999999906868
+      }
+    ]
+  },
+  "phase5-10": {
+    "medians": {
+      "requests": 20,
+      "initMs": 267.2,
+      "moveMs": 0.8667,
+      "finalMoveMs": 3.8,
+      "serializeAndSetMs": 0.2,
+      "setMs": 0.1,
+      "bytes": 3971,
+      "statsMs": 0.0642,
+      "dashboardMs": 28.3
+    },
+    "samples": [
+      {
+        "requests": 20,
+        "initMs": 250.39999999990687,
+        "moveMs": 3.2733333333395422,
+        "finalMoveMs": 3.7999999998137355,
+        "serializeAndSetMs": 0.39999999990686774,
+        "setMs": 0.19999999995343387,
+        "bytes": 3971,
+        "begin": 686.5,
+        "statsMs": 0.04875,
+        "dashboardMs": 21.300000000046566
+      },
+      {
+        "requests": 20,
+        "initMs": 249.80000000004657,
+        "moveMs": 0.48444444446100127,
+        "finalMoveMs": 2.9000000001396984,
+        "serializeAndSetMs": 0.19999999995343387,
+        "setMs": 0,
+        "bytes": 3971,
+        "begin": 406.80000000004657,
+        "statsMs": 0.04575000000011641,
+        "dashboardMs": 76.10000000009313
+      },
+      {
+        "requests": 20,
+        "initMs": 290.39999999990687,
+        "moveMs": 1.613333333356099,
+        "finalMoveMs": 7.2000000001862645,
+        "serializeAndSetMs": 0.19999999995343387,
+        "setMs": 0.10000000009313226,
+        "bytes": 3971,
+        "begin": 496.69999999995343,
+        "statsMs": 0.06424999999988358,
+        "dashboardMs": 27.199999999953434
+      },
+      {
+        "requests": 20,
+        "initMs": 301.60000000009313,
+        "moveMs": 1.0000000000206961,
+        "finalMoveMs": 4.7000000001862645,
+        "serializeAndSetMs": 0.10000000009313226,
+        "setMs": 0,
+        "bytes": 3971,
+        "begin": 474,
+        "statsMs": 0.11699999999953434,
+        "dashboardMs": 28.300000000046566
+      },
+      {
+        "requests": 20,
+        "initMs": 235.80000000004657,
+        "moveMs": 0.8666666666511447,
+        "finalMoveMs": 1.7999999998137355,
+        "serializeAndSetMs": 0.09999999986030161,
+        "setMs": 0.09999999986030161,
+        "bytes": 3971,
+        "begin": 401.70000000018626,
+        "statsMs": 0.059750000000349246,
+        "dashboardMs": 32.9000000001397
+      },
+      {
+        "requests": 20,
+        "initMs": 329.10000000009313,
+        "moveMs": 0.4066666666832235,
+        "finalMoveMs": 1.8000000000465661,
+        "serializeAndSetMs": 0.19999999995343387,
+        "setMs": 0.09999999986030161,
+        "bytes": 3971,
+        "begin": 537.1999999999534,
+        "statsMs": 0.095,
+        "dashboardMs": 18.899999999906868
+      },
+      {
+        "requests": 20,
+        "initMs": 267.20000000018626,
+        "moveMs": 0.5311111111297375,
+        "finalMoveMs": 8.699999999953434,
+        "serializeAndSetMs": 4.199999999953434,
+        "setMs": 4,
+        "bytes": 3971,
+        "begin": 414.70000000018626,
+        "statsMs": 0.07774999999965075,
+        "dashboardMs": 40.800000000046566
+      }
+    ]
+  },
+  "phase5-100": {
+    "medians": {
+      "requests": 20,
+      "initMs": 253.7,
+      "moveMs": 0.4978,
+      "finalMoveMs": 3,
+      "serializeAndSetMs": 0.5,
+      "setMs": 0.2,
+      "bytes": 29986,
+      "statsMs": 0.044,
+      "dashboardMs": 32.2
+    },
+    "samples": [
+      {
+        "requests": 20,
+        "initMs": 252.60000000009313,
+        "moveMs": 0.8355555555627991,
+        "finalMoveMs": 5.300000000046566,
+        "serializeAndSetMs": 1.5,
+        "setMs": 0.09999999986030161,
+        "bytes": 29986,
+        "begin": 521.1999999999534,
+        "statsMs": 0.048250000000116415,
+        "dashboardMs": 50.699999999953434
+      },
+      {
+        "requests": 20,
+        "initMs": 268.60000000009313,
+        "moveMs": 0.42666666665528385,
+        "finalMoveMs": 2.6000000000931323,
+        "serializeAndSetMs": 1.0999999998603016,
+        "setMs": 0,
+        "bytes": 29986,
+        "begin": 430.70000000018626,
+        "statsMs": 0.03424999999988358,
+        "dashboardMs": 19.600000000093132
+      },
+      {
+        "requests": 20,
+        "initMs": 237.69999999995343,
+        "moveMs": 0.586666666643901,
+        "finalMoveMs": 3.800000000046566,
+        "serializeAndSetMs": 0.39999999990686774,
+        "setMs": 0.19999999995343387,
+        "bytes": 29986,
+        "begin": 403,
+        "statsMs": 0.043999999999650756,
+        "dashboardMs": 32.199999999953434
+      },
+      {
+        "requests": 20,
+        "initMs": 317.5999999998603,
+        "moveMs": 0.47555555555348594,
+        "finalMoveMs": 1.9000000001396984,
+        "serializeAndSetMs": 0.30000000004656613,
+        "setMs": 0.19999999995343387,
+        "bytes": 29986,
+        "begin": 430.0999999998603,
+        "statsMs": 0.04924999999988358,
+        "dashboardMs": 19.5
+      },
+      {
+        "requests": 20,
+        "initMs": 253.69999999995343,
+        "moveMs": 0.45555555558142563,
+        "finalMoveMs": 3,
+        "serializeAndSetMs": 0.5,
+        "setMs": 0.19999999995343387,
+        "bytes": 29986,
+        "begin": 430.5,
+        "statsMs": 0.052999999999883585,
+        "dashboardMs": 77.89999999990687
+      },
+      {
+        "requests": 20,
+        "initMs": 192.80000000004657,
+        "moveMs": 1.0844444444713492,
+        "finalMoveMs": 2.8999999999068677,
+        "serializeAndSetMs": 0.2999999998137355,
+        "setMs": 0,
+        "bytes": 29986,
+        "begin": 433.70000000018626,
+        "statsMs": 0.04375,
+        "dashboardMs": 52.5
+      },
+      {
+        "requests": 20,
+        "initMs": 444.69999999995343,
+        "moveMs": 0.49777777777053417,
+        "finalMoveMs": 4,
+        "serializeAndSetMs": 2.6000000000931323,
+        "setMs": 2.4000000001396984,
+        "bytes": 29986,
+        "begin": 646.1999999999534,
+        "statsMs": 0.039500000000116414,
+        "dashboardMs": 24.5
+      }
+    ]
+  },
+  "phase5-500": {
+    "medians": {
+      "requests": 20,
+      "initMs": 255.7,
+      "moveMs": 0.58,
+      "finalMoveMs": 6.4,
+      "serializeAndSetMs": 1.9,
+      "setMs": 0.9,
+      "bytes": 146109,
+      "statsMs": 0.028,
+      "dashboardMs": 48.2
+    },
+    "samples": [
+      {
+        "requests": 20,
+        "initMs": 228.89999999990687,
+        "moveMs": 0.6177777777995086,
+        "finalMoveMs": 3.800000000046566,
+        "serializeAndSetMs": 1.9000000001396984,
+        "setMs": 1.3000000000465661,
+        "bytes": 146109,
+        "begin": 404.39999999990687,
+        "statsMs": 0.0325,
+        "dashboardMs": 50.89999999990687
+      },
+      {
+        "requests": 20,
+        "initMs": 295.80000000004657,
+        "moveMs": 0.3422222222149786,
+        "finalMoveMs": 4.399999999906868,
+        "serializeAndSetMs": 1.6999999999534339,
+        "setMs": 0.5999999998603016,
+        "bytes": 146109,
+        "begin": 593.8999999999069,
+        "statsMs": 0.03,
+        "dashboardMs": 21
+      },
+      {
+        "requests": 20,
+        "initMs": 255.69999999995343,
+        "moveMs": 0.5822222222263614,
+        "finalMoveMs": 5.300000000046566,
+        "serializeAndSetMs": 2,
+        "setMs": 0.8999999999068677,
+        "bytes": 146109,
+        "begin": 446,
+        "statsMs": 0.026999999999534337,
+        "dashboardMs": 18.5
+      },
+      {
+        "requests": 20,
+        "initMs": 238.5999999998603,
+        "moveMs": 0.8755555555483119,
+        "finalMoveMs": 7,
+        "serializeAndSetMs": 1,
+        "setMs": 0.30000000004656613,
+        "bytes": 146109,
+        "begin": 359.69999999995343,
+        "statsMs": 0.025,
+        "dashboardMs": 46.5
+      },
+      {
+        "requests": 20,
+        "initMs": 320.70000000018626,
+        "moveMs": 0.5355555555576251,
+        "finalMoveMs": 6.399999999906868,
+        "serializeAndSetMs": 1,
+        "setMs": 0.4000000001396984,
+        "bytes": 146109,
+        "begin": 511.70000000018626,
+        "statsMs": 0.02625,
+        "dashboardMs": 52.89999999990687
+      },
+      {
+        "requests": 20,
+        "initMs": 224.69999999995343,
+        "moveMs": 0.5066666666780495,
+        "finalMoveMs": 11.699999999953434,
+        "serializeAndSetMs": 8.399999999906868,
+        "setMs": 3.199999999953434,
+        "bytes": 146110,
+        "begin": 471.10000000009313,
+        "statsMs": 0.04049999999988359,
+        "dashboardMs": 55.800000000046566
+      },
+      {
+        "requests": 20,
+        "initMs": 318.70000000018626,
+        "moveMs": 0.5800000000175917,
+        "finalMoveMs": 6.599999999860302,
+        "serializeAndSetMs": 4.5,
+        "setMs": 3.800000000046566,
+        "bytes": 146109,
+        "begin": 586.2000000001863,
+        "statsMs": 0.027999999999883583,
+        "dashboardMs": 48.200000000186265
+      }
+    ]
+  }
+}
