@@ -380,6 +380,15 @@ class GameTest(GameBrowserCase):
             Math.random = () => 0;
             window.startedOscillators = [];
             window.oscillatorContexts = [];
+            window.testAudioActivation = [];
+            const resume = AudioContext.prototype.resume;
+            AudioContext.prototype.resume = function () {
+                window.testAudioActivation.push({
+                    userGesture: navigator.userActivation?.isActive,
+                    state: this.state
+                });
+                return resume.call(this);
+            };
             const createOscillator = AudioContext.prototype.createOscillator;
             AudioContext.prototype.createOscillator = function () {
                 const oscillator = createOscillator.call(this);
@@ -406,7 +415,11 @@ class GameTest(GameBrowserCase):
         self.page.mouse.click(cell["x"] + cell["width"] / 2, cell["y"] + cell["height"] / 2)
         self.assertEqual(dialogue.inner_text(), '"Bold choice..."')
         # Web Audio resumes independently of the synthetic game clock.
-        expect(self.page.locator("body")).to_have_attribute("data-test-audio-state", "running")
+        try:
+            expect(self.page.locator("body")).to_have_attribute("data-test-audio-state", "running")
+        except AssertionError as error:
+            activation = self.page.evaluate("window.testAudioActivation")
+            raise AssertionError(f"Audio resume attempts: {activation!r}") from error
         self.page.clock.run_for(500)
         self.play(1)
         self.page.clock.run_for(500)
