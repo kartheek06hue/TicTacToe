@@ -71,7 +71,7 @@ export function createRenderer(document) {
     let focusIndex = 0;
     timerProgress.max = TURN_SECONDS;
 
-    function bindControls({playHuman, setSinglePlayer, setSpeedMode, restart, requestHint}) {
+    function bindControls({playHuman, setSinglePlayer, setSpeedMode, setDifficulty, restart, requestHint}) {
         board.addEventListener('click', event => {
             const card = event.target.closest('.card');
             if (card && card.getAttribute('aria-disabled') !== 'true') playHuman(Number(card.id));
@@ -98,8 +98,8 @@ export function createRenderer(document) {
         singlePlayerButton.addEventListener('click', () => setSinglePlayer(true));
         localButton.addEventListener('click', () => setSinglePlayer(false));
         speedCheckbox.addEventListener('change', event => setSpeedMode(event.target.checked));
-        difficulty.addEventListener('change', () => setText(difficultyDescription, difficultyDescriptions[readDifficulty()]));
-        get('restart').addEventListener('click', restart);
+        difficulty.addEventListener('change', () => setDifficulty(readDifficulty()));
+        get('restart').addEventListener('click', () => restart());
         hintButton.addEventListener('click', () => {
             if (hintButton.getAttribute('aria-disabled') !== 'true') requestHint();
         });
@@ -176,12 +176,23 @@ export function createRenderer(document) {
 
     function renderSpeedMode(enabled) {
         timerDisplay.hidden = !enabled;
+        speedCheckbox.checked = enabled;
     }
 
     function renderCountdown(seconds) {
         setText(timeLeft, String(seconds));
         timerProgress.value = seconds;
         updateTimerPresentation();
+    }
+
+    function renderTimerReady() {
+        timerDisplay.dataset.phase = 'ready';
+        updateTimerPresentation();
+    }
+
+    function renderDifficulty(value) {
+        difficulty.value = String(value);
+        setText(difficultyDescription, difficultyDescriptions[value]);
     }
 
     function updateTimerPresentation() {
@@ -191,7 +202,8 @@ export function createRenderer(document) {
         timerDisplay.classList.toggle('is-paused', paused);
         timerDisplay.classList.toggle('is-urgent', urgent);
         let label = 'Time left';
-        if (phase === 'paused') label = 'Timer paused for computer';
+        if (phase === 'ready') label = 'Make a move or start a new round';
+        else if (phase === 'paused') label = 'Timer paused for computer';
         else if (paused) label = 'Round over';
         else if (phase === 'timeout') label = 'Time expired';
         else if (urgent) label = 'Hurry — time left';
@@ -220,5 +232,5 @@ export function createRenderer(document) {
         return Number.parseFloat(difficulty.value);
     }
 
-    return {bindControls, render, renderMode, renderSpeedMode, renderCountdown, clearHints, showHint, readDifficulty};
+    return {bindControls, render, renderMode, renderSpeedMode, renderCountdown, renderTimerReady, renderDifficulty, clearHints, showHint, readDifficulty};
 }

@@ -1,8 +1,17 @@
 import {BOARD_SIZE, EMPTY_CELL} from '../config.js';
 import {getWinningCells, otherPlayer} from './boardRules.js';
 
-export function createGameEngine() {
+export function createGameEngine(initialScores) {
     const scores = {X: 0, O: 0, ties: 0};
+
+    function setScores(next) {
+        for (const key of Object.keys(scores)) {
+            const value = next?.[key];
+            scores[key] = Number.isSafeInteger(value) && value >= 0 && value < Number.MAX_SAFE_INTEGER ? value : 0;
+        }
+    }
+
+    setScores(initialScores);
     let board;
     let currentPlayer;
     let result;
@@ -52,5 +61,5 @@ export function createGameEngine() {
     }
 
     restart();
-    return {getState, play, expireTurn, restart};
+    return {getState, play, expireTurn, restart, setScores};
 }

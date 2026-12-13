@@ -35,8 +35,9 @@ class GameBrowserCase(unittest.TestCase):
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
-        self.page = self.browser.new_page()
-        self.addCleanup(self.page.close)
+        context = self.browser.new_context()
+        self.addCleanup(context.close)
+        self.page = context.new_page()
         self.errors = []
         self.page.on("pageerror", lambda error: self.errors.append(error))
         self.addCleanup(lambda: self.assertEqual(self.errors, []))

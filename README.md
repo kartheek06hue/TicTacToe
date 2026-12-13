@@ -26,6 +26,42 @@ One stylesheet defines shared tokens for surfaces, text, player marks, focus, fe
 
 The responsive layout has been exercised in Chromium from 320 to 1920 CSS pixels, with touch emulation, a short landscape viewport, and 200% desktop zoom. Screen-reader behavior still needs verification with a dedicated assistive technology client.
 
+## Scores, statistics and match history
+
+The Play scoreboard carries the combined X, O and draw totals across rounds, modes and browser sessions. Only completed wins, draws and timeouts add a point. Reopening an interrupted game starts with an empty board. Theme, game mode, computer difficulty and speed mode restore from the same browser. The defaults are Glassmorphism, local two-player, Expert and speed mode off.
+
+A restored speed-mode round waits for a valid first move or **New round**. Explicit mode and speed changes still start a fresh timed round. Once a timed round starts, switching among Play, Statistics and Match history leaves its countdown and any computer turn running.
+
+**Statistics** has separate lifetime views for single-player and local play. In single-player the human plays X. Win, loss and draw rates divide each outcome by all completed single-player matches, including draws. A winning streak ends on a loss or draw. An unbeaten streak includes wins and draws and ends on a loss. Local streaks and rates are specific to X or O, and a draw ends both local winning streaks. Each mode’s lifetime streaks use its recorded completion order. Empty rates and averages display a dash.
+
+Each successful computer move records the difficulty selected when its callback runs. All moves at one level give the match that level. Two or more levels give it **Mixed difficulty**. Rounds that end before the computer moves use **No computer move**. Difficulty changes take effect on the next computer move and leave the round in progress. The pace comparison groups single-player results by their round’s speed setting.
+
+The dashboard’s recent outcome sequence uses the latest 12 retained matches for the selected mode. Its calendar chart shows seven local dates, including dates with zero activity. Recent trends use retained history. Match history shows the most recent records first, with labeled filters, ten results per page and expandable read-only final boards. Timestamps display in the browser’s local time.
+
+### Saved data and privacy
+
+The static app uses LocalStorage under `kartheek06hue/TicTacToe:saved-game`. The **Saved data** controls in Match history require confirmation. Cancel and Escape close the dialog and return focus to the initiating control.
+
+| Control | Effect |
+| --- | --- |
+| Reset progress | Clears the scoreboard, lifetime statistics and match history together. Keeps preferences and restarts the board safely. |
+| Reset preferences | Restores the four defaults and starts a fresh board. Keeps completed matches and totals. |
+| Clear all saved data | Removes this project’s saved snapshot and restores a fresh board and defaults. |
+
+**Export JSON** downloads the schema version, UTC export time, validated preferences, lifetime aggregates, retained details and their retention metadata. **Export CSV** downloads only retained details. CSV quotes fields and neutralizes spreadsheet formulas. Downloads are generated locally. Export is also available for progress held in memory after a storage error.
+
+Data belongs to the browser profile and website origin. Clearing browser site data removes the saved snapshot. The app collects the board and game outcomes locally. It uses no accounts, tracking, network uploads, import, or cross-device sync.
+
+### Schema and recovery
+
+Schema **1** uses a single JSON snapshot with `preferences`, `archivedStatistics`, `recentMatches` and `persistenceMetadata.progressId`. It keeps up to **500** detailed matches. When a record ages out, its counters and streak effects move into the archived aggregate in the same write. Lifetime totals combine this prefix with the retained suffix in completion order, so counts, rates, means and streaks survive pruning. Detail queries and the CSV cannot recover pruned boards.
+
+Each match has a random ID, canonical UTC completion time, mode, executed computer difficulties, derived difficulty category, winner, reason, human outcome when applicable, speed flag, move count, final board, winning indices and duration when available. Duration uses a monotonic clock from the first move or the start of an explicitly timed round. Time spent reading before the first move of an untimed round is excluded. Durations outside zero to seven days are unavailable. Speed timeouts may legitimately have zero moves after explicitly starting a timed round.
+
+Reads validate preference enums, the schema and counters, UTC dates, board and winning lines, outcomes, and consistency of computer moves. Corrupt portions use defaults or are dropped while valid portions are recovered. If an archived aggregate is damaged, valid retained matches still count. Recovery announces when part of a snapshot was unreadable. Schema 0 is a transitional structure with the same record shape under an oldest-first `matches` array and no archive. It upgrades in memory and writes schema 1 on the next mutation. Add future migrations as explicit version steps. Newer schema data stays untouched during ordinary use. A confirmed **Clear all saved data** can remove it. If browser access or a write fails, gameplay and analytics continue in memory with a status message. The tab keeps this session in memory until reload, and an unsuccessful reset reports that scope.
+
+Each write re-reads the latest snapshot and updates only the affected data. Open tabs reconcile scoreboard and history through storage events. A progress reset invalidates an active round in affected tabs. Other tabs pick up saved preferences on reload, which avoids changing settings in their current rounds. Ordinary writes preserve unrelated preference fields. LocalStorage has no transactional read-modify-write across tabs. Truly concurrent writes can race and the latest write can replace an earlier result. The app flags a detectable missing recent result. The retention target does not assume a universal browser quota.
+
 ## Run the game
 
 From the checkout, serve the project over HTTP using Python 3.
@@ -55,21 +91,31 @@ TicTacToe/
 │   ├── core/
 │   │   ├── aiEngine.js
 │   │   ├── boardRules.js
-│   │   └── gameEngine.js
+│   │   ├── gameEngine.js
+│   │   ├── matchHistory.js
+│   │   └── statisticsEngine.js
 │   ├── services/
 │   │   ├── audioManager.js
 │   │   ├── botDialogue.js
+│   │   ├── exportManager.js
+│   │   ├── storageManager.js
 │   │   └── timerManager.js
 │   └── ui/
+│       ├── analyticsElements.js
+│       ├── historyView.js
 │       ├── renderer.js
+│       ├── statisticsView.js
 │       └── themeManager.js
 └── tests/
     ├── ai.test.js
     ├── benchmark-ai.js
     ├── fixtures/
+    │   ├── matches.js
     │   └── originalMinimax.js
     ├── gameEngine.test.js
     ├── lifecycle.test.js
+    ├── persistence.test.js
+    ├── test_persistence.py
     ├── test_game.py            # Original Chromium scenarios and shared harness
     └── test_premium_ui.py      # Keyboard, status, accessibility, and layout regressions
 ```
@@ -82,19 +128,21 @@ Before Phase 3, one classic script owned board, turn, move count, scores, and mo
 index.html -> main.js
 main.js -> gameController, gameEngine, renderer, themeManager
         -> timerManager, audioManager, botDialogue
-gameController -> aiEngine, config
-gameEngine     -> boardRules, config
-aiEngine       -> boardRules, config
-renderer       -> config
+        -> storageManager, statisticsView, historyView, exportManager
+gameController -> aiEngine, matchHistory, config
+storageManager -> matchHistory, statisticsEngine, config
+statisticsView, historyView, exportManager -> validated snapshots from main.js
+gameEngine, aiEngine, matchHistory -> boardRules, config
 
-main.js passes gameEngine, renderer, timerManager, audioManager,
-and botDialogue to gameController.
+main.js restores scores from lifetime outcomes and gives the controller
+a completion callback. The callback records one match, reconciles scores
+with the saved snapshot and updates the open views.
 ```
 
 | Module | Responsibility |
 | --- | --- |
-| `main.js` | Constructs the game and its collaborators, binds controls and themes once, and renders the initial board. |
-| `config.js` | Defines board size, empty-cell marker, countdown length, and computer move delay. |
+| `main.js` | Constructs the app, restores saved progress, binds controls once and coordinates view updates. |
+| `config.js` | Defines gameplay constants, supported preference values and defaults. |
 | `boardRules.js` | Keeps the eight winning lines private and provides line matching, winning-cell calculation, and player switching. |
 | `gameEngine.js` | Validates moves, owns round and score state, resolves wins, draws and timeouts, and resets rounds. |
 | `aiEngine.js` | Searches a board snapshot for optimal moves and selects uniformly among empty cells on the random difficulty branch. |
@@ -104,6 +152,12 @@ and botDialogue to gameController.
 | `timerManager.js` | Runs one countdown at a time and invalidates replaced intervals. |
 | `audioManager.js` | Reuses one lazily activated Web Audio context and schedules and cleans up synthesized notes. |
 | `botDialogue.js` | Manages dialogue visibility and selects messages for the controller's triggers. |
+| `matchHistory.js` | Creates and validates detached results, classifies difficulty and filters or sorts records. |
+| `statisticsEngine.js` | Folds results into pure aggregates, validates archive counters and computes lifetime and recent metrics. |
+| `storageManager.js` | Owns versioned LocalStorage, migration, atomic snapshot writes within a tab, fallback and scoped resets. |
+| `exportManager.js` | Serializes validated snapshots and prepares local downloads. |
+| `analyticsElements.js` | Shares DOM helpers and locale-aware display formats. |
+| `statisticsView.js` and `historyView.js` | Render lifetime metrics, retained history, chart text and filters. |
 
 The browser runs the module entry point after parsing the markup. Control events call the controller directly. The engine keeps board, current player, outcome, and scores in private state and returns detached snapshots. The renderer and AI consume snapshots. A result is recorded once with a reason, winner, and deduplicated winning cells. A restart resets round state to an empty board with X to move and keeps the same scores.
 
@@ -132,11 +186,12 @@ Use Node.js 20+ for the dependency-free unit tests. The Chromium suite uses Pyth
 ```sh
 npm test
 npm run test:browser
+npm run benchmark
 ```
 
 The AI tests import `aiEngine.js` directly. The independent, unpruned oracle covers 4,520 reachable nonterminal boards, including exact row-major tie-breaking. The Expert test uses the computer selection function and explores 569 completed human move sequences against Expert as O. It found 386 O wins, 183 draws, and zero X wins.
 
-The browser suite starts a static server at an ephemeral port and loads `/TicTacToe/`. It uses a virtual clock and controlled random rolls. Network checks cover local styles, all 11 modules, and the two display fonts. A font failure scenario exercises the fallback. Sound checks exercise Web Audio with a real Chromium pointer gesture and observe oscillator types and context state.
+The browser suite starts a static server at an ephemeral port and loads `/TicTacToe/`. It uses a virtual clock and controlled random rolls. Network checks cover local styles, all 18 modules, and the two display fonts. A font failure scenario exercises the fallback. Sound checks exercise Web Audio with a real Chromium pointer gesture and observe oscillator types and context state.
 
 ### Phase 4 test mapping
 
@@ -192,3 +247,19 @@ For the Phase 3 comparison, both revisions ran in Codex Cloud on Node.js v24.22.
 | Late | Depth-based alpha-beta | 0.00020 | 0.00020 |
 
 Early alpha-beta timings ranged from 1.08302 to 1.13737 ms in Phase 2 and from 1.25787 to 1.33611 ms in Phase 3. Search counts, selected moves, and scores stayed consistent. The refactored early and midgame searches took longer in these runs, with a median increase below 0.2 ms for the pruned search.
+
+### Phase 5 performance and browser coverage
+
+Cloud benchmarks used Chromium 156 at 1440×900 on the nested HTTP path. These are medians from seven fresh browser contexts per dataset. Initialization is navigation through DOMContentLoaded. The move and Statistics times include synchronous event handling and any synchronous layout it triggers. Snapshot writes include JSON serialization and the LocalStorage call.
+
+| Dataset | Initialization | Ordinary move | Completing move | Snapshot write | Statistics view | Statistics calculation | UTF-8 snapshot after completion |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Phase 4, empty | 401.0 ms | 1.68 ms | 1.2 ms | — | — | — | — |
+| Phase 5, empty | 332.6 ms | 0.56 ms | 8.5 ms | 0.3 ms | 42.8 ms | 0.046 ms | 1,086 B |
+| Phase 5, 10 rounds | 267.2 ms | 0.87 ms | 3.8 ms | 0.2 ms | 28.3 ms | 0.064 ms | 3,971 B |
+| Phase 5, 100 rounds | 253.7 ms | 0.50 ms | 3.0 ms | 0.5 ms | 32.2 ms | 0.044 ms | 29,986 B |
+| Phase 5, 500 rounds | 255.7 ms | 0.58 ms | 6.4 ms | 1.9 ms | 48.2 ms | 0.028 ms | 146,109 B |
+
+Raw HTML, CSS and production JavaScript grew from 9,137, 20,709 and 24,479 bytes to 15,554, 30,966 and 74,397 bytes. The default theme requests 20 local resources including HTML and CSS, up from 13. The 500-record case also advances the archived aggregate on completion. The measured footprint is a UTF-8 serialization size and browser quota accounting can differ. Timings vary with browser and Cloud load.
+
+Chromium passed 50 scenarios and Node passed 76. The verification exercised eight requested viewports across four themes, real 200% Chromium zoom, keyboard and dialog interaction, touch, a browser restart, and the nested deployment path. Axe-core reported zero violations across 12 dashboard, history and dialog scans. Glassmorphism contrast required a manual calculation for translucent surfaces. The verification used Chromium. Screen-reader and other browser engine checks remain pending.
