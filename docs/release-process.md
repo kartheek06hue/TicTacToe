@@ -37,13 +37,19 @@ Pages and post-merge CI run independently. Publication requires evidence for the
 Have the full verified main SHA and approved notes file ready. Refresh `origin/main`, verify the source is the intended merged commit, and check that the tag and release do not exist. The normal path uses an annotated tag and the GitHub published release that references it.
 
 ```sh
-git fetch origin main --tags
-git merge-base --is-ancestor "$release_sha" origin/main
-git ls-remote --tags origin "refs/tags/$release_tag" "refs/tags/$release_tag^{}"
-git tag -a "$release_tag" "$release_sha" -m "Tic-Tac-Toe $release_tag"
-git rev-parse "$release_tag^{commit}"
-git push origin "refs/tags/$release_tag"
-gh release create "$release_tag" --verify-tag --title "Tic-Tac-Toe $release_tag" --notes-file "$approved_notes"
+(
+    set -eu
+    git fetch origin main --tags
+    test "$(git rev-parse "$release_sha^{commit}")" = "$release_sha"
+    git merge-base --is-ancestor "$release_sha" origin/main
+    test -r "$approved_notes"
+    remote_tag=$(git ls-remote --tags origin "refs/tags/$release_tag" "refs/tags/$release_tag^{}")
+    test -z "$remote_tag"
+    git tag -a "$release_tag" "$release_sha" -m "Tic-Tac-Toe $release_tag"
+    test "$(git rev-parse "$release_tag^{commit}")" = "$release_sha"
+    git push origin "refs/tags/$release_tag"
+    gh release create "$release_tag" --verify-tag --title "Tic-Tac-Toe $release_tag" --notes-file "$approved_notes"
+)
 ```
 
-Set `release_tag` to the approved label, such as `v1.0.0`, and compare each command's result with the expected SHA before proceeding. Confirm the remote annotated tag's peeled commit and the release URL after publication. If tagging succeeded but release creation failed, verify the existing tag and retry the release step only. Leave published versions and tag targets immutable. Correct a defective published version through a new verified release. The private npm package is outside the publication process.
+Set `release_tag` to the approved label, such as `v1.0.0`, from the written release approval. The example stops if a required verification fails. Confirm the remote annotated tag's peeled commit and the release URL after publication. If tagging succeeded but release creation failed, verify the existing tag and retry the release step only. Leave published versions and tag targets immutable. Correct a defective published version through a new verified release. The private npm package is outside the publication process.
