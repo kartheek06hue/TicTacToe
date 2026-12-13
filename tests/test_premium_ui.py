@@ -22,6 +22,9 @@ class PremiumUITest(GameBrowserCase):
             "src/core/aiEngine.js", "src/core/boardRules.js", "src/core/gameEngine.js",
             "src/services/audioManager.js", "src/services/botDialogue.js",
             "src/services/timerManager.js", "src/ui/renderer.js", "src/ui/themeManager.js",
+            "src/core/matchHistory.js", "src/core/statisticsEngine.js",
+            "src/services/storageManager.js", "src/services/exportManager.js",
+            "src/ui/analyticsElements.js", "src/ui/statisticsView.js", "src/ui/historyView.js",
         })
 
     def test_board_cell_names_include_coordinates_and_marks(self):
@@ -45,7 +48,7 @@ class PremiumUITest(GameBrowserCase):
     def test_keyboard_only_round_and_arrow_navigation(self):
         status = self.page.locator("#announce")
         expect(status).to_have_text("Player X's turn")
-        for _ in range(4):
+        for _ in range(7):
             self.page.keyboard.press("Tab")
         expect(self.page.locator('[id="0"]')).to_be_focused()
         self.page.keyboard.press("ArrowLeft")
@@ -203,6 +206,7 @@ class PremiumUITest(GameBrowserCase):
         hint_announcement = self.page.locator("#hint-announcement")
         for mode, winning_label in (("2p", "Player O"), ("1p", "Computer")):
             with self.subTest(mode=mode):
+                self.page.evaluate("localStorage.removeItem('kartheek06hue/TicTacToe:saved-game')")
                 self.page.reload()
                 self.click(f"#btn-{mode}")
                 self.click("#speed-checkbox")

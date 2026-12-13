@@ -1,5 +1,11 @@
-export function bindThemeManager(document) {
-    document.getElementById('theme-select').addEventListener('change', event => {
-        document.body.className = event.target.value;
-    });
+export function bindThemeManager(document, onChange) {
+    const selector = document.getElementById('theme-select');
+    selector.addEventListener('change', event => onChange(event.target.value));
+
+    return {
+        render(theme) {
+            selector.value = theme;
+            document.body.className = theme;
+        }
+    };
 }
