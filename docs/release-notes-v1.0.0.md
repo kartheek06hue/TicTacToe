@@ -2,7 +2,7 @@
 
 Tic-Tac-Toe is a static browser game for two players on the same device or one player against the computer. It supports five computer difficulty levels, from random legal moves to Expert's optimal Minimax search. Hints and a five-second-per-human-turn speed mode are available.
 
-Choose Glassmorphism, Cyberpunk Neon, Retro Arcade or Monochrome Minimal. The responsive layout supports mouse, touch and keyboard. The game offers named cells, arrow-key navigation, turn and outcome announcements, reduced-motion styling and forced-color styles.
+Choose Glassmorphism, Cyberpunk Neon, Retro Arcade or Monochrome Minimal. The responsive layout supports mouse, touch and keyboard. The game offers named cells, arrow-key navigation, turn and outcome announcements, reduced-motion styling and forced-color styles. Mode changes apply button text and background colors together to preserve readable contrast.
 
 Scores and preferences persist in the browser. Statistics groups play by mode and computer difficulty. Match history includes filters and read-only final boards. JSON includes lifetime aggregates and retained records. CSV exports retained records. The limit is 500 detailed rounds, with older outcomes folded into lifetime statistics.
 

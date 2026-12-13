@@ -10,6 +10,10 @@ The Phase 6 [hosted main CI run](https://github.com/kartheek06hue/TicTacToe/acti
 
 The Cloud axe run returned 285 incomplete contrast node results and 76 incomplete label-content results across scans, counting repeated elements independently. These are manual review entries. Gradient or composited backgrounds prevented automatic contrast resolution in some views. Board-label checks can also be incomplete for symbols. The browser suite confirms row, column and mark names in representative states. That resolves what the browser exposes in those cases and leaves spoken output and voice recognition to dedicated testing.
 
+## Mode switch contrast regression
+
+The initial Phase 7 WebKit audit measured 3.95:1 on the Single player label during a mode change in Glassmorphism. The text color changed immediately while the background was still transitioning. The mode buttons now apply the text and background together and retain their transform transition. The existing browser regression checks both buttons' computed colors immediately after a switch. It reproduced the mismatch before the fix and passed after it. [Initial hosted WebKit audit](https://github.com/kartheek06hue/TicTacToe/actions/runs/49078132536/job/150966871422)
+
 ## Cloud spot checks
 
 In Chromium at 1440×900, computed foreground colors and the brightest sampled composited background under each text region gave these ratios in Glassmorphism. The background was sampled with text fill temporarily hidden in a disposable test context.

@@ -22,4 +22,6 @@ Changes beyond the proposed initial release will be recorded here.
 
 - Corrected round lifecycle issues including stale computer callbacks, countdown cleanup, repeated scoring and final board handling. [Phase 1, PR #1](https://github.com/kartheek06hue/TicTacToe/pull/1)
 
+- Changed the mode buttons to apply their text and background colors together, resolving transient low contrast during a switch.
+
 See the [draft release notes](docs/release-notes-v1.0.0.md) and [release process](docs/release-process.md).

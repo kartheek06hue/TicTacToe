@@ -112,7 +112,7 @@ The Phase 6 baseline is `68a445850679f239bf2a354f215efe7c5a8956c6`. Its [hosted 
 | Core lines and statements          |                           99.37% | 95% floor for each metric                                     |
 | Core branches                      |                           97.14% | 90% floor                                                     |
 | Core functions                     |                           96.20% | 95% floor                                                     |
-| Raw production source              |                    132,922 bytes | 145,000-byte limit                                            |
+| Raw production source              |                    133,045 bytes | 145,000-byte limit                                            |
 | Local WOFF2 binaries               |                     19,040 bytes | 24,000-byte limit                                             |
 | Default startup resource URLs      |                               20 | 22-URL limit                                                  |
 | Representative 500 retained rounds |              145,575 UTF-8 bytes | 180,000-byte limit                                            |
